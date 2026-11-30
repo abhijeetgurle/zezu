@@ -855,5 +855,216 @@
   ],
   "url": "https://aws.amazon.com/blogs/architecture/ai-coding-agents-on-amazon-ec2-mac-how-cognition-scales-devin-for-macos/",
   "weight": 1.0
+ },
+ {
+  "discussion": "https://news.ycombinator.com/item?id=50689816",
+  "enriched_by": "claude",
+  "fetched": "2026-11-30T13:55:50+00:00",
+  "id": "9305a99875aeab7a",
+  "kind": "opinion",
+  "level": "intermediate",
+  "popularity": 469,
+  "published": "2026-11-29T17:02:54+00:00",
+  "quality": 6,
+  "source": "Hacker News",
+  "source_type": "hackernews",
+  "summary": "Argues that failover mechanisms decay when unused: warm standbys accumulate stale connections, expired credentials, and changed firewall rules, while active-active setups may lack capacity when traffic concentrates on one environment. Recommends routing traffic away during every deployment to exercise failover routinely, which surfaces questions about replication lag, in-flight requests, and failover duration, while noting that unplanned failure detection still needs separate testing.",
+  "title": "If you want failover to work well, use it often",
+  "topics": [
+   "reliability",
+   "distributed-systems",
+   "infrastructure"
+  ],
+  "url": "https://bencane.com/posts/2026-11-25-failover-often/",
+  "weight": 1.0
+ },
+ {
+  "enriched_by": "claude",
+  "fetched": "2026-11-30T13:55:50+00:00",
+  "id": "8bc07deb0c8ad96d",
+  "kind": "case-study",
+  "level": "intermediate",
+  "popularity": 0,
+  "published": "2026-11-25T17:31:32+00:00",
+  "quality": 7,
+  "source": "The Pragmatic Engineer",
+  "source_type": "rss",
+  "summary": "Podcast summary with Anthropic's platform engineering lead on rewriting the Claude Messages API from a Python monolith to Rust, using shadow traffic to verify the new implementation against production responses. It also covers how Anthropic uses AI agents for code review routing, first-line on-call triage, onboarding, and interviews, plus what hasn't changed, such as planning overhead and two-pizza teams.",
+  "title": "How Anthropic builds software in 2026 with Katelyn Lesse",
+  "topics": [
+   "ai-engineering",
+   "backend",
+   "reliability",
+   "career"
+  ],
+  "url": "https://newsletter.pragmaticengineer.com/p/how-anthropic-builds-software-in",
+  "weight": 1.3
+ },
+ {
+  "enriched_by": "claude",
+  "fetched": "2026-11-30T13:55:50+00:00",
+  "id": "ead526ad18480efb",
+  "kind": "deep-dive",
+  "level": "advanced",
+  "popularity": 0,
+  "published": "2026-11-30T12:45:02+00:00",
+  "quality": 7,
+  "source": "Lobsters",
+  "source_type": "rss",
+  "summary": "Explains how Context-Generic Programming (CGP) lets Rust developers express much of the proposed 'Incoherent Rust' (traits opting out of coherence, dictionary-passing style) on stable Rust using provider traits and type-level wiring tables. It walks through redefining serde's Serialize with overlapping and orphan-free implementations, compares CGP contexts to dictionaries, and discusses limitations for existing ecosystem traits.",
+  "title": "Try incoherent traits on stable Rust today with Context-Generic Programming",
+  "topics": [
+   "programming-languages"
+  ],
+  "url": "https://contextgeneric.dev/blog/incoherent-rust-today/",
+  "weight": 1.0
+ },
+ {
+  "enriched_by": "claude",
+  "fetched": "2026-11-30T13:55:50+00:00",
+  "id": "56f631e4291ab340",
+  "kind": "deep-dive",
+  "level": "intermediate",
+  "popularity": 0,
+  "published": "2026-11-26T16:30:34+00:00",
+  "quality": 6,
+  "source": "ByteByteGo",
+  "source_type": "rss",
+  "summary": "Walks through what happens internally when a database row is inserted, updated, or deleted, covering buffer pools, write-ahead logging, index maintenance, MVCC row versions, and vacuum/compaction. It also touches on how replication and backups consume the resulting log stream. The excerpt is only an intro and outline, so depth is uncertain; part of the article may be paywalled.",
+  "title": "The Life of a Database Row: What Really Happens Behind the Scenes",
+  "topics": [
+   "databases",
+   "reliability",
+   "distributed-systems"
+  ],
+  "url": "https://blog.bytebytego.com/p/the-life-of-a-database-row-what-really",
+  "weight": 1.3
+ },
+ {
+  "discussion": "https://news.ycombinator.com/item?id=50674218",
+  "enriched_by": "claude",
+  "fetched": "2026-11-30T13:55:50+00:00",
+  "id": "7d5642ecb0f0f41e",
+  "kind": "release",
+  "level": "advanced",
+  "popularity": 614,
+  "published": "2026-11-28T03:19:20+00:00",
+  "quality": 5,
+  "source": "Hacker News",
+  "source_type": "hackernews",
+  "summary": "Unkernel is a project that compiles the actual Linux kernel to WebAssembly so it boots directly in a browser. The page is an interactive demo and requires JavaScript, and the captured content includes no technical write-up of how the port was done. Its value is in exploring the demo and following links to the project's implementation details.",
+  "title": "Unkernel: Real Linux kernel, compiled to WebAssembly",
+  "topics": [
+   "infrastructure",
+   "programming-languages",
+   "frontend"
+  ],
+  "url": "https://unkernel.dev",
+  "weight": 1.0
+ },
+ {
+  "enriched_by": "claude",
+  "fetched": "2026-11-30T13:55:50+00:00",
+  "id": "db46b086d2799ff6",
+  "kind": "paper",
+  "level": "advanced",
+  "popularity": 0,
+  "published": "2026-11-30T05:00:00+00:00",
+  "quality": 7,
+  "source": "arXiv cs.DC",
+  "source_type": "rss",
+  "summary": "Proposes a client-side launch policy for running many parallel LLM agent replicas on a shared inference engine without exhausting its KV-cache memory. A few leader agents run first and publish checkpoints from their trajectories, and follower agents are then forked from selected checkpoints. On SWE-bench Verified this cut batch completion time by 20-37% and raised solves per lane-hour by up to 1.7x compared with fixed-window launches, though the paper does not isolate which part of the policy drives the gains.",
+  "title": "When, Which, and What to Fork: The Launch-Policy Design Space for LLM Agents",
+  "topics": [
+   "ai-engineering",
+   "distributed-systems",
+   "performance",
+   "scalability"
+  ],
+  "url": "https://arxiv.org/abs/2611.35172",
+  "weight": 0.9
+ },
+ {
+  "enriched_by": "claude",
+  "fetched": "2026-11-30T13:55:50+00:00",
+  "id": "890c57ba47bf0a05",
+  "kind": "deep-dive",
+  "level": "advanced",
+  "popularity": 0,
+  "published": "2026-11-17T14:33:00+00:00",
+  "quality": 9,
+  "source": "Martin Fowler",
+  "source_type": "rss",
+  "summary": "Explains deterministic simulation testing for distributed systems: replacing clocks, network, disk and thread scheduling with simulated components driven by a single-threaded loop so faults and gray failures become reproducible. Uses a quorum key-value store example and Java code from Tickloom, contrasting the approach with chaos engineering and Jepsen-style correctness checking.",
+  "title": "Deterministic Simulation Testing",
+  "topics": [
+   "distributed-systems",
+   "testing",
+   "reliability"
+  ],
+  "url": "https://martinfowler.com/articles/deterministic-simulation-testing.html",
+  "weight": 1.3
+ },
+ {
+  "enriched_by": "claude",
+  "fetched": "2026-11-30T13:55:50+00:00",
+  "id": "9f50a7fbeba1dd18",
+  "kind": "case-study",
+  "level": "intermediate",
+  "popularity": 0,
+  "published": "2026-11-23T14:00:00+00:00",
+  "quality": 7,
+  "source": "Cloudflare Blog",
+  "source_type": "rss",
+  "summary": "Cloudflare describes extending Flamingo, its Rust-based end-to-end synthetic testing framework with a custom DSL, to probe DNS record propagation from every data center against authoritative nameservers and 1.1.1.1. It shows how modules are plugged in via typed action enums and dynamic dispatch, and how the probe measurements feed SLOs, error budgets, and burn rates that gate automatic release promotion or rollback.",
+  "title": "Probing DNS at Cloudflare",
+  "topics": [
+   "reliability",
+   "observability",
+   "testing",
+   "networking"
+  ],
+  "url": "https://blog.cloudflare.com/probing-dns-at-cloudflare/",
+  "weight": 1.2
+ },
+ {
+  "enriched_by": "claude",
+  "fetched": "2026-11-30T13:55:50+00:00",
+  "id": "e1da163523969220",
+  "kind": "opinion",
+  "level": "intermediate",
+  "popularity": 0,
+  "published": "2026-11-24T19:16:38+00:00",
+  "quality": 6,
+  "source": "The Pragmatic Engineer",
+  "source_type": "rss",
+  "summary": "Excerpts from winning essays in The Pragmatic Engineer's essay contest on how AI coding models changed software engineering practice, covering code review collapse at HoneyBook, engineering managers becoming hands-on again, PostHog's 'software machinist' framing, and company-wide AI-native migrations. It mostly links out to the full essays and includes some first-hand data on PR volume and process changes.",
+  "title": "The Pragmatic Engineer Essay Challenge: Category Winners (Part 1)",
+  "topics": [
+   "career",
+   "ai-engineering",
+   "testing"
+  ],
+  "url": "https://newsletter.pragmaticengineer.com/p/the-pragmatic-engineer-essay-challenge",
+  "weight": 1.3
+ },
+ {
+  "enriched_by": "claude",
+  "fetched": "2026-11-30T13:55:50+00:00",
+  "id": "6ac8ea9f70571126",
+  "kind": "opinion",
+  "level": "intermediate",
+  "popularity": 0,
+  "published": "2026-11-29T16:39:03+00:00",
+  "quality": 6,
+  "source": "Lobsters",
+  "source_type": "rss",
+  "summary": "Explains why Tufte CSS-style inline sidenotes, built with inline spans and a checkbox CSS hack, break DOM semantics. It demonstrates the resulting problems in text selection, browser reader modes, text browsers like EWW, and screen readers like TalkBack. As an alternative, it proposes semantically placed footnotes that CSS displays as sidenotes on wide screens and as footnote blocks on mobile.",
+  "title": "Would you reconsider your Tufte CSS sidenotes?",
+  "topics": [
+   "frontend"
+  ],
+  "url": "https://kyo.iroiro.party/en/posts/why-not-tufte-css/",
+  "weight": 1.0
  }
 ]
