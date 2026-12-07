@@ -1,0 +1,214 @@
+[
+ {
+  "discussion": "https://news.ycombinator.com/item?id=50779419",
+  "enriched_by": "claude",
+  "fetched": "2026-12-07T13:44:58+00:00",
+  "id": "25ccf90f4c6eb2a6",
+  "kind": "deep-dive",
+  "level": "advanced",
+  "popularity": 664,
+  "published": "2026-12-06T00:06:28+00:00",
+  "quality": 8,
+  "source": "Hacker News",
+  "source_type": "hackernews",
+  "summary": "Argues that giving an LLM agent SQL and FTS5 search over its own immutable event log matches or beats specialised memory systems like Mem0, Supermemory, Mastra, and Letta on benchmarks such as LongMemEval and BEAM. It surveys memory systems by how they encode, consolidate, and retrieve, sorting each stage into open-loop or closed-loop designs. It then describes the experimental tool setup and proposes a hierarchy of derived views over an append-only log.",
+  "title": "The bitter lesson for agent memory",
+  "topics": [
+   "ai-engineering",
+   "system-design",
+   "databases"
+  ],
+  "url": "https://hatchery.build/blog/the-bitter-lesson-for-agent-memory",
+  "weight": 1.0
+ },
+ {
+  "enriched_by": "claude",
+  "fetched": "2026-12-07T13:44:58+00:00",
+  "id": "db701df9b0b1c517",
+  "kind": "case-study",
+  "level": "intermediate",
+  "popularity": 0,
+  "published": "2026-12-06T21:35:36+00:00",
+  "quality": 8,
+  "source": "Lobsters",
+  "source_type": "rss",
+  "summary": "A profile and interview with D. Richard Hipp on SQLite's history, from its origin in Navy damage-control software to its public-domain licensing and support-based business model. It covers engineering practices such as strict binary-size budgets, feature regret (shared-cache, UTF-16), parking features on branches, and achieving 100% MC/DC test coverage under DO-178B. It also describes how a recent flood of AI-generated bug reports is changing his work.",
+  "title": "The Last Human Release of SQLite",
+  "topics": [
+   "databases",
+   "testing",
+   "reliability"
+  ],
+  "url": "https://hackernoon.com/the-last-human-release-of-sqlite",
+  "weight": 1.0
+ },
+ {
+  "discussion": "https://news.ycombinator.com/item?id=50783703",
+  "enriched_by": "claude",
+  "fetched": "2026-12-07T13:44:58+00:00",
+  "id": "ee15c5b8f713bdb5",
+  "kind": "opinion",
+  "level": "beginner",
+  "popularity": 1013,
+  "published": "2026-12-06T13:36:11+00:00",
+  "quality": 6,
+  "source": "Hacker News",
+  "source_type": "hackernews",
+  "summary": "Catalogues common visual and copywriting patterns in LLM-generated UIs, including eyebrow labels, gratuitous status badges, purple gradients, nested cards, emoji headers, implementation details leaking into user-facing copy, and marketing-speak. It attributes them to distributional convergence, RLHF bias toward flashy output, and prompt context leakage. For each pattern it gives a concrete fix, and it ends with a pre-ship audit checklist.",
+  "title": "LLM UI smells and how to avoid them",
+  "topics": [
+   "frontend",
+   "ai-engineering"
+  ],
+  "url": "https://gist.github.com/birep/bb865b2799d3f86d55fde62d7911afbb",
+  "weight": 1.0
+ },
+ {
+  "enriched_by": "claude",
+  "fetched": "2026-12-07T13:44:58+00:00",
+  "id": "aa3de874efa6c571",
+  "kind": "deep-dive",
+  "level": "intermediate",
+  "popularity": 0,
+  "published": "2026-12-06T15:03:52+00:00",
+  "quality": 8,
+  "source": "Lobsters",
+  "source_type": "rss",
+  "summary": "Explains why GPU code should prefer stateless counter-based RNGs like Philox and Threefry, which encrypt or hash a counter, over stateful RNGs that read and write per-thread state in VRAM. Covers the memory-bandwidth reasoning, the Salmon et al. 2011 origin, when the advice doesn't apply (compute-bound workloads, WGSL lacking a 32-bit mulhi instruction), and how to manage counters correctly. Includes WebGPU benchmark demos comparing XORWOW against stateful and stateless Philox.",
+  "title": "For random numbers on the GPU, encrypt a counter",
+  "topics": [
+   "performance",
+   "programming-languages",
+   "ai-engineering"
+  ],
+  "url": "https://klauria.tech/for-random-numbers-on-the-gpu-encrypt-a-counter/",
+  "weight": 1.0
+ },
+ {
+  "enriched_by": "claude",
+  "fetched": "2026-12-07T13:44:58+00:00",
+  "id": "e2e4c1f1e6344863",
+  "kind": "case-study",
+  "level": "advanced",
+  "popularity": 0,
+  "published": "2026-12-02T18:00:15+00:00",
+  "quality": 8,
+  "source": "Meta Engineering",
+  "source_type": "rss",
+  "summary": "Meta describes an AI-assisted cryptanalysis campaign against round-reduced AEGIS-128L. It found that placing varied nonce bytes across all four AES diagonals (a transversal cube) produces zero-sum distinguishers reaching 4 output rounds with 2^16 queries and 6 internal rounds with far less data than prior work. The post also explains the multi-model validation setup: a null control on the full cipher, an adversarial falsifier model, and clean-room reconstructions. It also reports a state-erasure flaw found in libaegis.",
+  "title": "Using AI to Expand the Cryptanalytic Frontiers of AEGIS-128L",
+  "topics": [
+   "security",
+   "ai-engineering"
+  ],
+  "url": "https://engineering.fb.com/2026/12/02/security/using-ai-to-expand-the-cryptanalytic-frontiers-of-aegis-128l/",
+  "weight": 1.2
+ },
+ {
+  "enriched_by": "claude",
+  "fetched": "2026-12-07T13:44:58+00:00",
+  "id": "2188180bade550f5",
+  "kind": "case-study",
+  "level": "advanced",
+  "popularity": 0,
+  "published": "2026-12-04T18:56:54+00:00",
+  "quality": 7,
+  "source": "Meta Engineering",
+  "source_type": "rss",
+  "summary": "Meta describes how it reframes long user-history scaling for ads ranking as a RAG-style retrieval problem. History is chunked weekly into a vector index, and MMR is used to pick relevant but diverse past signals. The post also covers the latency-driven infrastructure choices (quantization, ANN search, async preparation) and the use of retrieved old examples for replay training to counter catastrophic forgetting.",
+  "title": "Meta Long Memory Search Modeling: How Meta Is Scaling Extended History Context for Ads Recommendation Modeling",
+  "topics": [
+   "ai-engineering",
+   "system-design",
+   "scalability",
+   "performance"
+  ],
+  "url": "https://engineering.fb.com/2026/12/04/ml-applications/meta-long-memory-search/",
+  "weight": 1.2
+ },
+ {
+  "enriched_by": "claude",
+  "fetched": "2026-12-07T13:44:58+00:00",
+  "id": "b50f9129386442e2",
+  "kind": "paper",
+  "level": "advanced",
+  "popularity": 0,
+  "published": "2026-12-07T05:00:00+00:00",
+  "quality": 8,
+  "source": "arXiv cs.DC",
+  "source_type": "rss",
+  "summary": "A reproducible benchmark of three limit-order-book data structures (a bitset-indexed price array, std::map, and a sorted vector) inside a single matching engine, with differential testing, HDR latency histograms, and CI-based re-runs. It finds that rankings flip between Windows and Linux, largely because of the allocator. Two results hold on both hosts: the sorted vector is slow on deep books, and the bitset book's tail latency stays flat.",
+  "title": "A Reproducible, Cross-Platform Study of Order-Book Data Structures in a Low-Latency Matching Engine",
+  "topics": [
+   "performance",
+   "system-design",
+   "testing",
+   "backend"
+  ],
+  "url": "https://arxiv.org/abs/2612.06326",
+  "weight": 0.9
+ },
+ {
+  "enriched_by": "claude",
+  "fetched": "2026-12-07T13:44:58+00:00",
+  "id": "60f2d6dce4a9ad23",
+  "kind": "case-study",
+  "level": "advanced",
+  "popularity": 0,
+  "published": "2026-11-30T17:01:05+00:00",
+  "quality": 7,
+  "source": "Netflix Tech Blog",
+  "source_type": "rss",
+  "summary": "Netflix describes GlowNet, an ML model that converts compressed 8-bit SDR media into 16-bit scene-referred HDR with expanded gamut, artifact removal, and 4K upscaling in one workflow. The post covers why resolution alone is insufficient for production media and how the model was developed and iterated for professional compositing and grading pipelines.",
+  "title": "How Netflix Turns Low-Fidelity Media into Production-Grade HDR with GlowNet",
+  "topics": [
+   "ai-engineering",
+   "data-engineering"
+  ],
+  "url": "https://netflixtechblog.com/how-netflix-turns-low-fidelity-media-into-production-grade-hdr-with-glownet-a13b8b1ae8da?source=rss----2615bd06b42e---4",
+  "weight": 1.3
+ },
+ {
+  "enriched_by": "claude",
+  "fetched": "2026-12-07T13:44:58+00:00",
+  "id": "c413a8d7bbcec008",
+  "kind": "tutorial",
+  "level": "intermediate",
+  "popularity": 0,
+  "published": "2026-12-07T13:34:09+00:00",
+  "quality": 8,
+  "source": "dev.to architecture",
+  "source_type": "rss",
+  "summary": "Builds an AI agent from scratch in plain Python by splitting it into modular components: model, harness, and tools, which exchange serialisable messages through clean interfaces. It defines the conversation, prompt, and response data types, the model interface, and a protocol adapter for the Anthropic Messages API, so providers and tools can be swapped without touching the rest of the agent.",
+  "title": "Modular Agents Architecture",
+  "topics": [
+   "ai-engineering",
+   "system-design",
+   "backend"
+  ],
+  "url": "https://dev.to/frycz/modular-agents-architecture-34gd",
+  "weight": 0.8
+ },
+ {
+  "enriched_by": "claude",
+  "fetched": "2026-12-07T13:44:58+00:00",
+  "id": "73f212de61fdbdeb",
+  "kind": "paper",
+  "level": "advanced",
+  "popularity": 0,
+  "published": "2026-12-07T05:00:00+00:00",
+  "quality": 7,
+  "source": "arXiv cs.DC",
+  "source_type": "rss",
+  "summary": "A measurement study showing that launch-stack layers such as the torchrun c10d backend and the verl Ray controller can silently override explicitly requested worker ranks in distributed LLM training. The authors audit 16 rank-producing launch paths and quantify the cost: a 12.3% step-time slowdown on Ascend 910C chassis, and AllGather bandwidth roughly halved when ranks are interleaved across chassis. They propose a startup check that compares the delivered worker map against a declared host manifest.",
+  "title": "The Rank-Provenance Gap: Silent Remapping and Its Cost in Distributed LLM Training",
+  "topics": [
+   "distributed-systems",
+   "ai-engineering",
+   "performance",
+   "infrastructure"
+  ],
+  "url": "https://arxiv.org/abs/2612.06664",
+  "weight": 0.9
+ }
+]

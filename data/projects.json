@@ -1,483 +1,405 @@
 {
- "generated_at": "2026-11-30T13:55:50+00:00",
+ "generated_at": "2026-12-07T13:44:58+00:00",
  "projects": [
   {
-   "title": "Simulated-World Quorum KV Store",
-   "pitch": "Build a small leaderless quorum key-value store where every source of nondeterminism (clock, network, disk, scheduling) sits behind an interface. A single-threaded, seeded simulator drives the whole cluster, so you can inject partitions, message reordering, slow disks and crashes, then replay any failing seed exactly.",
+   "title": "Log-First Agent Memory: Append-Only Event Store with Derived Views",
+   "pitch": "Build a memory backend for an LLM agent that stores everything as an immutable event log in SQLite, exposes SQL + FTS5 search as agent tools, and materializes derived views (summaries, entity tables) that can be rebuilt from the log at any time. Then benchmark it against a naive vector-store memory on a small LongMemEval-style question set.",
    "stack": [
-    "Rust",
-    "tokio (production runtime only)",
-    "rand_chacha (seeded PRNG)",
-    "proptest"
+    "Python",
+    "SQLite (WAL mode, FTS5)",
+    "Any LLM API or Ollama",
+    "MCP server (Python SDK)",
+    "pytest"
    ],
    "you_will_learn": [
-    "Deterministic simulation testing vs chaos engineering",
-    "Quorum reads and writes (R + W > N), read repair, hinted handoff",
-    "Gray failures: slow nodes, partial partitions, clock skew",
-    "Linearizability checking with a history recorder",
-    "Designing I/O boundaries so the same code runs in prod and in simulation"
+    "Event sourcing and append-only logs as the source of truth",
+    "Materialized views, incremental rebuilds, and view versioning",
+    "Full-text indexing (FTS5, BM25 ranking) vs. vector retrieval trade-offs",
+    "Designing tool interfaces an agent can use safely (read-only SQL, query limits)",
+    "Building a reproducible evaluation harness"
    ],
    "milestones": [
-    "Define Clock, Network and Disk traits, with a real impl and a simulated impl for each",
-    "Implement put/get with N=3 replicas and configurable R/W quorums over the simulated network",
-    "Write a seeded event-loop scheduler that orders message delivery, timers and disk completions",
-    "Add a fault injector for drops, delays, duplicates, partitions, crash-restart and fsync loss",
-    "Record client operation histories and check them with a simple linearizability checker",
-    "Run 10k seeds in CI, find a real bug (e.g. a stale read after partition heal), fix it, and keep its seed as a regression test"
+    "Define the event schema (id, ts, actor, type, payload JSON) and an append-only writer that rejects updates/deletes via triggers",
+    "Expose two MCP tools: read-only SQL query (with row/time limits) and FTS5 search with snippets",
+    "Add a derived 'facts' view built by a consolidation job that tracks the last processed event offset; prove it can be dropped and rebuilt deterministically",
+    "Write 30-50 long-horizon recall questions over a synthetic multi-session conversation and score log-search vs. embedding top-k memory",
+    "Add a view hierarchy (raw log -> session summaries -> entity facts) and measure answer accuracy and token cost per layer"
    ],
    "scope": "1-2 weeks",
-   "inspired_by": "https://martinfowler.com/articles/deterministic-simulation-testing.html"
+   "inspired_by": "https://hatchery.build/blog/the-bitter-lesson-for-agent-memory"
   },
   {
-   "title": "Life of a Row: A Tiny MVCC Storage Engine",
-   "pitch": "Implement the full lifecycle of a database row from scratch: a page-based heap file, a buffer pool with eviction, a write-ahead log, a B+tree secondary index, MVCC row versions with snapshot isolation, and a vacuum process. Finish with a WAL-shipping read replica.",
+   "title": "Order-Book Showdown: A Matching Engine with Differential Testing and HDR Latency",
+   "pitch": "Write a single-threaded limit-order matching engine in Rust with three pluggable order-book implementations (bitset-indexed price array, BTreeMap, sorted Vec), verify they produce identical fills via differential testing, and publish tail-latency histograms across book depths and allocators.",
    "stack": [
-    "Rust or Go",
-    "Plain files with O_DIRECT/fsync",
-    "criterion or Go benchmarks"
+    "Rust",
+    "hdrhistogram crate",
+    "proptest",
+    "criterion",
+    "mimalloc / jemalloc (tikv-jemallocator)",
+    "GitHub Actions"
    ],
    "you_will_learn": [
-    "Write-ahead logging and crash recovery (redo, checkpoints)",
-    "Buffer pool management and LRU/clock eviction",
-    "MVCC visibility rules and snapshot isolation anomalies like write skew",
-    "Index maintenance cost on update and delete",
-    "Vacuum/compaction and dead-tuple bloat",
-    "Log-based physical replication and replica lag"
+    "Data-structure choice under latency constraints (cache locality, branch prediction)",
+    "Tail latency measurement and why averages lie (p99/p99.9, coordinated omission)",
+    "Differential and property-based testing for correctness across implementations",
+    "How memory allocators change benchmark rankings",
+    "Making benchmarks reproducible in CI"
    ],
    "milestones": [
-    "Build slotted 8KB pages with insert/read/delete in a heap file",
-    "Add a buffer pool with pin counts and clock eviction, and measure the hit ratio",
-    "Add a WAL with an LSN on each page, then kill -9 the process mid-workload and prove recovery works",
-    "Add xmin/xmax row versions and snapshot reads, and demonstrate a write-skew anomaly",
-    "Add a B+tree secondary index and benchmark how updates amplify index writes",
-    "Build a vacuum that reclaims dead tuples, then graph table bloat with and without it",
-    "Stream the WAL to a replica process and expose a replication-lag metric"
+    "Implement a price-time-priority engine behind an OrderBook trait (add, cancel, match)",
+    "Build the three book implementations and a property test that feeds random order streams to all three and asserts identical trade outputs",
+    "Add a workload generator for shallow and deep books and record per-operation latency in HDR histograms",
+    "Swap the global allocator (system, jemalloc, mimalloc) and chart how rankings shift",
+    "Run the suite in CI on Linux and another OS, archive histograms as artifacts, and write up which results are stable across hosts"
    ],
-   "scope": "month",
-   "inspired_by": "https://blog.bytebytego.com/p/the-life-of-a-database-row-what-really"
+   "scope": "1-2 weeks",
+   "inspired_by": "https://arxiv.org/abs/2612.06326"
   },
   {
-   "title": "Shadow-Traffic Diff Proxy for Safe Rewrites",
-   "pitch": "Write a Python (FastAPI) service, then rewrite it in Rust. Put a proxy in front that serves every request from the old service, asynchronously mirrors it to the new one, normalizes both responses, and reports semantic diffs, so you can prove the rewrite is equivalent before cutting over.",
+   "title": "Failover Drills as a Deploy Step: A Two-Region KV Service That Drains Itself",
+   "pitch": "Run two replicas of a small key-value HTTP service (primary + async-replicated standby) in Docker, and make every deploy shift traffic to the standby first. Instrument replication lag, in-flight request loss, and failover duration so you can see exactly what breaks when failover is exercised versus left to rot.",
    "stack": [
-    "Rust (axum + hyper)",
-    "Python FastAPI (legacy service)",
-    "OpenTelemetry",
-    "Prometheus + Grafana"
+    "Go",
+    "SQLite or Postgres with logical replication",
+    "Envoy or HAProxy",
+    "Docker Compose",
+    "Prometheus + Grafana",
+    "k6 for load"
    ],
    "you_will_learn": [
-    "Shadow traffic and dark launches",
-    "Backpressure and load shedding, so the shadow path never slows the primary path",
-    "Response normalization: timestamps, IDs, field ordering, float tolerance",
-    "Handling side effects in mirrored requests (idempotency keys, read-only shadowing)",
-    "Latency percentile comparison and tail-latency analysis"
+    "Primary/standby replication and the cost of async replication lag (lost writes, stale reads)",
+    "Connection draining and graceful shutdown for in-flight requests",
+    "Health checks vs. failure detection, and why planned failover doesn't test unplanned failure",
+    "Observability for reliability: SLIs for failover duration and error budget burn",
+    "Configuration drift (expired creds, stale pools) and how routine exercise surfaces it"
    ],
    "milestones": [
-    "Build a small JSON API in FastAPI with a few deliberately quirky behaviors",
-    "Port it to axum while preserving the quirks",
-    "Build a mirroring proxy that uses a bounded channel and drops shadow requests when the queue is full, and emit a metric for each drop",
-    "Add a pluggable diff engine with ignore-rules and JSON-path normalizers",
-    "Build Grafana panels for match rate, diff categories and p50/p99 latency for both backends",
-    "Replay a recorded traffic file at 10x speed and confirm the primary-path p99 stays flat"
+    "Build the KV service with write-ahead replication to a standby and a lag metric exposed to Prometheus",
+    "Put a proxy in front with weighted routing and a deploy script that drains primary -> standby -> redeploy -> swap back",
+    "Run k6 continuously during deploys and record dropped requests, error rate, and p99 latency spikes",
+    "Inject drift: rotate a credential on the standby only, change a firewall rule; show that a daily drill catches it before a real outage",
+    "Add a separate chaos test (kill -9 primary) and compare detection time and data loss to planned failover"
+   ],
+   "scope": "1-2 weeks",
+   "inspired_by": "https://bencane.com/posts/2026-11-25-failover-often/"
+  },
+  {
+   "title": "Shadow-Traffic Rewrite: Port a Python API to Rust and Prove Equivalence in Production-Like Traffic",
+   "pitch": "Take a small Python (FastAPI) service, rewrite it in Rust, and build a shadowing proxy that mirrors live requests to both versions, diffs responses, and reports mismatches — without ever letting the shadow affect the user-facing response.",
+   "stack": [
+    "Python + FastAPI",
+    "Rust + axum + tokio",
+    "A custom Rust mirroring proxy (hyper)",
+    "SQLite for diff records",
+    "OpenTelemetry"
+   ],
+   "you_will_learn": [
+    "Shadow traffic / dark launching as a migration strategy",
+    "Backpressure and load shedding so the shadow path can never slow the primary path (bounded queues, drop-on-full)",
+    "Response normalization for diffing (timestamps, ordering, floats, IDs)",
+    "Idempotency hazards: why shadowing writes requires care",
+    "Distributed tracing to correlate primary and shadow requests"
+   ],
+   "milestones": [
+    "Build a Python API with a few read endpoints and one write endpoint backed by SQLite",
+    "Reimplement it in Rust with axum",
+    "Write a proxy that returns the primary response immediately and fire-and-forgets a copy to the shadow through a bounded channel; count drops",
+    "Add a normalizing JSON differ and store mismatches with trace IDs; build a tiny report of mismatch rate per endpoint",
+    "Handle writes safely (shadow against a cloned DB or a dry-run header), then flip primary/shadow and run a canary rollout"
    ],
    "scope": "1-2 weeks",
    "inspired_by": "https://newsletter.pragmaticengineer.com/p/how-anthropic-builds-software-in"
   },
   {
-   "title": "Synthetic Probes, Burn Rates and Failover-on-Every-Deploy",
-   "pitch": "Run two regions of a toy service locally, for example two docker-compose stacks or two cheap VMs. Build a probe runner with a small DSL that continuously checks correctness end to end. The probes feed SLOs with multi-window burn-rate alerts that automatically promote or roll back deploys. Every deploy first drains traffic to the other region, so failover gets exercised constantly.",
+   "title": "Counter-Based RNG on WebGPU: Philox vs. Stateful Generators Benchmark",
+   "pitch": "Implement Philox4x32 and a stateful XORWOW generator as WebGPU compute shaders, use them in a Monte Carlo workload (e.g., estimating pi or a particle simulation), and measure how per-thread state reads/writes in VRAM affect throughput. Emulate the missing 32-bit mulhi in WGSL and verify output against a reference.",
    "stack": [
-    "Rust",
-    "Prometheus",
-    "Envoy or HAProxy",
-    "PostgreSQL with streaming replication",
-    "Docker Compose"
+    "TypeScript",
+    "WebGPU + WGSL",
+    "Vite",
+    "Rust or Python reference implementation for test vectors"
    ],
    "you_will_learn": [
-    "Synthetic end-to-end monitoring vs metrics-based monitoring",
-    "SLOs, error budgets and multi-window, multi-burn-rate alerting",
-    "Progressive delivery gated on SLO signals",
-    "Failover mechanics: connection draining, in-flight requests, replication lag",
-    "Why rarely-used standbys rot (stale credentials and config drift)"
+    "Memory-bandwidth vs. compute-bound reasoning on GPUs",
+    "Stateless, counter-based design (key + counter -> output) and why it parallelizes trivially",
+    "Correct counter management: avoiding stream overlap across threads, dispatches, and frames",
+    "Emulating missing instructions (mulhi via 16-bit splits) and its cost",
+    "GPU benchmarking hygiene: timestamp queries, warmup, avoiding readback in timing"
    ],
    "milestones": [
-    "Build a probe runner where checks are typed action enums parsed from a YAML DSL (HTTP, DNS lookup, write-then-read consistency)",
-    "Export probe results to Prometheus and define availability and latency SLOs",
-    "Implement 1h/5m and 6h/30m burn-rate rules",
-    "Write a deploy script that drains region A, deploys, canaries, gates on burn rate, and then rolls forward or back automatically",
-    "Make every deploy fail over, and measure failover duration and the number of requests lost in flight",
-    "Introduce config drift, such as a rotated credential that only reached region A, and show that the next routine deploy catches it"
+    "Write a CPU reference Philox4x32-10 and validate it against published known-answer test vectors",
+    "Port Philox to WGSL with an emulated mulhi; dispatch a kernel that fills a buffer and verify bit-exact match with the CPU",
+    "Implement stateful XORWOW with a per-thread state buffer",
+    "Benchmark both in a memory-light Monte Carlo kernel and a memory-heavy one using GPU timestamp queries; plot throughput",
+    "Document a counter allocation scheme (thread id, dispatch id, frame) and add a test that detects overlapping streams"
    ],
-   "scope": "1-2 weeks",
-   "inspired_by": "https://blog.cloudflare.com/probing-dns-at-cloudflare/"
-  },
-  {
-   "title": "KV-Cache-Aware Agent Fork Scheduler",
-   "pitch": "Run many parallel coding-agent replicas against one local inference server without thrashing its KV cache. Implement a leader/follower launch policy: a few leaders run first and checkpoint their trajectories, then followers fork from shared prefixes so prefix caching is reused. Benchmark it against naive fixed-window launching.",
-   "stack": [
-    "Python asyncio",
-    "vLLM or SGLang with prefix caching (small model such as Qwen3-0.6B)",
-    "SQLite for checkpoints",
-    "Prometheus"
-   ],
-   "you_will_learn": [
-    "KV-cache memory as a shared, contended resource",
-    "Admission control and backpressure for LLM serving",
-    "Prefix caching and how prompt layout affects reuse",
-    "Throughput vs latency tradeoffs in batch scheduling",
-    "Designing experiments that isolate which mechanism causes a gain"
-   ],
-   "milestones": [
-    "Write a toy agent loop that solves small repo-fix tasks with tool calls, and collect a task set of about 30 items",
-    "Build a fixed-window launcher as the baseline, and scrape the server's KV-cache utilization and preemption counts",
-    "Add leader runs that persist trajectory checkpoints (message prefixes) to SQLite",
-    "Fork followers from the selected checkpoints so they share an identical prompt prefix",
-    "Add admission control that holds new launches while KV usage is above a threshold",
-    "Run ablations (forking only, admission only, both) and report completion time and solves per GPU-hour"
-   ],
-   "scope": "1-2 weeks",
-   "inspired_by": "https://arxiv.org/abs/2611.35172"
+   "scope": "weekend",
+   "inspired_by": "https://klauria.tech/for-random-numbers-on-the-gpu-encrypt-a-counter/"
   }
  ],
  "trending": [
   {
-   "name": "trustno1-coder/VIctory-NVIDIA",
-   "url": "https://github.com/trustno1-coder/VIctory-NVIDIA",
-   "description": "VIctory (Xbox Series compatibility layer) tuned for NVIDIA RTX cards: Series X at 2560x1440 with DLSS, about 26-30 fps on an RTX 5070, DLSS frame generation 2x-6x, an F1 settings menu and F3 stats panel, open water without dark blocks. Built on many repos combined into one. No game files or NVIDIA files included.",
+   "name": "wrong-nebula/sculta",
+   "url": "https://github.com/wrong-nebula/sculta",
+   "description": "A 1.2 MB pure-Rust rewrite of headless Blender built for AI agents — 3D B-rep modeling engine, CLI, and MCP server",
    "language": "Rust",
-   "stars": 10309,
+   "stars": 12242,
    "topics": [
-    "compatibility-layer",
-    "directx-12",
-    "dlss",
-    "frame-generation",
-    "nvidia",
+    "3d",
+    "3mf",
+    "ai-agents",
+    "cad",
+    "gltf",
+    "mcp"
+   ]
+  },
+  {
+   "name": "larpcity/larp",
+   "url": "https://github.com/larpcity/larp",
+   "description": "larp (CNF Build) - GPL-3.0-or-later Xbox Series to Windows D3D12 compatibility layer source (commit 1c2a608). No game files, code, or assets.",
+   "language": "HLSL",
+   "stars": 7912,
+   "topics": []
+  },
+  {
+   "name": "mxhm11cr/WSM",
+   "url": "https://github.com/mxhm11cr/WSM",
+   "description": "Run macOS applications on your Windows desktop, with a background runtime and integrated app windows.",
+   "language": "C++",
+   "stars": 4809,
+   "topics": []
+  },
+  {
+   "name": "openai/mcpfs",
+   "url": "https://github.com/openai/mcpfs",
+   "description": "MCP Filesystem Tools",
+   "language": "Rust",
+   "stars": 2831,
+   "topics": []
+  },
+  {
+   "name": "luka0x12/Lyra",
+   "url": "https://github.com/luka0x12/Lyra",
+   "description": "A 326M-parameter decoder-only Transformer trained from scratch on 6.4B tokens using a single RTX 3060 Ti. Includes the full pretraining, SFT, and inference pipeline.",
+   "language": "Python",
+   "stars": 1781,
+   "topics": []
+  },
+  {
+   "name": "HKUDS/Game-Anything",
+   "url": "https://github.com/HKUDS/Game-Anything",
+   "description": "Game-Anything: Play Games. Learn Anything",
+   "language": "JavaScript",
+   "stars": 1760,
+   "topics": [
+    "agentic-ai",
+    "ai-agents",
+    "browser-games",
+    "edtech",
+    "game-based-learning",
+    "game-development"
+   ]
+  },
+  {
+   "name": "okimesem1983/blender-ai-mcp-addon",
+   "url": "https://github.com/okimesem1983/blender-ai-mcp-addon",
+   "description": "AI assistant and MCP server for Blender: visual chat, scene tools, multi-agent workflows. Works with ChatGPT/GPT, Claude, Gemini, Ollama, OpenCode. Blender AI addon, copilot for 3D, bpy Python scripting, MCP integration.",
+   "language": "",
+   "stars": 1581,
+   "topics": [
+    "ai-agents",
+    "ai-assistant",
+    "blender",
+    "blender-addon",
+    "blender-ai",
+    "blender-automation"
+   ]
+  },
+  {
+   "name": "paipiange/uncensored-nsfw-ai-zh",
+   "url": "https://github.com/paipiange/uncensored-nsfw-ai-zh",
+   "description": "无审查 NSFW AI 图像与视频工具导航（简体中文汉化版，含 54 款工具与 8 款精选模型教程，18+）",
+   "language": "HTML",
+   "stars": 1342,
+   "topics": []
+  },
+  {
+   "name": "xikhar/pixelcore",
+   "url": "https://github.com/xikhar/pixelcore",
+   "description": "An Agent Skill for making pixel art games and animations",
+   "language": "JavaScript",
+   "stars": 1300,
+   "topics": []
+  },
+  {
+   "name": "seeARMS/keystone",
+   "url": "https://github.com/seeARMS/keystone",
+   "description": "A free, open-source virtual AI Key and AI Port for UniFi Protect: plain-English search, event descriptions and third-party camera detections with local models.",
+   "language": "Python",
+   "stars": 1254,
+   "topics": [
+    "ai-key",
+    "computer-vision",
+    "home-assistant",
+    "homelab",
+    "local-ai",
+    "nvr"
+   ]
+  },
+  {
+   "name": "MiniMax-AI/MiniMax-M4",
+   "url": "https://github.com/MiniMax-AI/MiniMax-M4",
+   "description": "",
+   "language": "",
+   "stars": 1162,
+   "topics": []
+  },
+  {
+   "name": "google-deepmind/formal-papers",
+   "url": "https://github.com/google-deepmind/formal-papers",
+   "description": "Open collection of machine-checked mathematical and computer science formalizations in Lean 4",
+   "language": "Lean",
+   "stars": 1152,
+   "topics": []
+  },
+  {
+   "name": "RX-003/g1-multiline-research",
+   "url": "https://github.com/RX-003/g1-multiline-research",
+   "description": "Google One 多商品订阅链路复现笔记：操作手册 + 踩坑清单",
+   "language": "Python",
+   "stars": 1050,
+   "topics": []
+  },
+  {
+   "name": "MiniMax-AI/MFlashKV",
+   "url": "https://github.com/MiniMax-AI/MFlashKV",
+   "description": "",
+   "language": "C++",
+   "stars": 861,
+   "topics": []
+  },
+  {
+   "name": "DimitriFourny/vibeOS",
+   "url": "https://github.com/DimitriFourny/vibeOS",
+   "description": "From-scratch arm64 OS in Rust with a desktop, written entirely by LLMs. Zero dependencies, 739 KiB kernel.",
+   "language": "Rust",
+   "stars": 826,
+   "topics": []
+  },
+  {
+   "name": "sarvarbekabdupattoyev/dictator-win",
+   "url": "https://github.com/sarvarbekabdupattoyev/dictator-win",
+   "description": "Open-source Hermes AI agent for Windows. Control apps, files and Chrome, run in isolated Docker, send tasks through Telegram, and explore Deep Memory in an interactive graph.",
+   "language": "Python",
+   "stars": 814,
+   "topics": [
+    "agent-memory",
+    "ai-agent",
+    "computer-use",
+    "desktop-automation",
+    "dictation",
+    "docker"
+   ]
+  },
+  {
+   "name": "atomsprout/vphone-windows",
+   "url": "https://github.com/atomsprout/vphone-windows",
+   "description": "Run full iOS as a windowed app on x86-64 Windows: an emulated virtual iPhone on QEMU, GPU-rendered through Vulkan.",
+   "language": "PowerShell",
+   "stars": 795,
+   "topics": [
+    "arm64",
+    "emulator",
+    "ios",
+    "iphone",
+    "metal",
+    "qemu"
+   ]
+  },
+  {
+   "name": "datawhalechina/how-agentic",
+   "url": "https://github.com/datawhalechina/how-agentic",
+   "description": "📚 《从零开始设计智能体》",
+   "language": "Python",
+   "stars": 726,
+   "topics": []
+  },
+  {
+   "name": "VRonGitHub/RustCord",
+   "url": "https://github.com/VRonGitHub/RustCord",
+   "description": "Lightweight native Discord client for Windows, Linux and macOS, written in Rust. No Electron, no browser engine.",
+   "language": "Rust",
+   "stars": 658,
+   "topics": [
+    "desktop-app",
+    "discord",
+    "discord-client",
+    "egui",
+    "electron-alternative",
+    "lightweight"
+   ]
+  },
+  {
+   "name": "huladabang/luci-theme-maofan",
+   "url": "https://github.com/huladabang/luci-theme-maofan",
+   "description": "MaoFan（猫点饭）OpenWrt / ImmortalWrt 24.10+ 现代极简主题与家庭网络仪表盘",
+   "language": "JavaScript",
+   "stars": 610,
+   "topics": []
+  },
+  {
+   "name": "BilibiliSponsorBlock/plugin",
+   "url": "https://github.com/BilibiliSponsorBlock/plugin",
+   "description": "小电视空降助手（Re 复活版？）",
+   "language": "TypeScript",
+   "stars": 578,
+   "topics": []
+  },
+  {
+   "name": "vercel-labs/tui",
+   "url": "https://github.com/vercel-labs/tui",
+   "description": "Fast terminal apps in TypeScript, compiled to native",
+   "language": "TypeScript",
+   "stars": 571,
+   "topics": []
+  },
+  {
+   "name": "nvdriver/nvdriver-windows",
+   "url": "https://github.com/nvdriver/nvdriver-windows",
+   "description": "The Official Unofficial NVIDIA Windows Driver — 100% Rust, clean-room, open-source driver for CUDA, Desktop & Gaming built on nvdriver",
+   "language": "Rust",
+   "stars": 563,
+   "topics": [
+    "driver",
+    "gpu",
+    "no-std",
+    "nvdriver",
+    "open-source",
     "rust"
    ]
   },
   {
-   "name": "nexu-io/opengame",
-   "url": "https://github.com/nexu-io/opengame",
-   "description": "The Super Game Agent — ship your first $100K game with AI. Unity & Unreal for 20+ coding agents (Claude Code, Codex, DeepSeek) with 100+ viral games to remix. Publish 3D & mini-games to TapTap, WeChat, Douyin, Telegram & itch.io, and playable ads to 9 networks (AppLovin, Meta, TikTok & more).",
-   "language": "TypeScript",
-   "stars": 3995,
+   "name": "l0K1ngg/how-to-train-your-gpt-zh",
+   "url": "https://github.com/l0K1ngg/how-to-train-your-gpt-zh",
+   "description": "How to Train Your GPT 中文版：从零手写一个 GPT（分词、注意力、训练、推理、LoRA/QLoRA/DPO 微调），每行代码都有中文注释",
+   "language": "Jupyter Notebook",
+   "stars": 536,
    "topics": [
-    "agent-skills",
-    "ai-agents",
-    "ai-game-generator",
-    "claude-code",
-    "codex",
-    "deepseek"
-   ]
-  },
-  {
-   "name": "alesha-pro/llm.asm",
-   "url": "https://github.com/alesha-pro/llm.asm",
-   "description": "Qwen3-0.6B inference (12 KB), bare-metal bootable OS (22 KB), and from-scratch Mini-GPT trainer with live Braille TUI (32 KB) in 100% pure x86-64 NASM assembly. Zero C, zero libc, zero dependencies.",
-   "language": "Python",
-   "stars": 3985,
-   "topics": [
-    "assembly",
-    "avx2",
-    "bare-metal",
-    "llm",
-    "machine-learning",
-    "nasm"
-   ]
-  },
-  {
-   "name": "Reukix/Reloc",
-   "url": "https://github.com/Reukix/Reloc",
-   "description": "iOS accessory-level location simulator(iAP2 / MFi-v3 / NMEA)",
-   "language": "Swift",
-   "stars": 3867,
-   "topics": []
-  },
-  {
-   "name": "fxceless/victory-fork",
-   "url": "https://github.com/fxceless/victory-fork",
-   "description": "Work-in-progress fork of VIctory: getting an Xbox Series title to render and run on a Windows PC. No game files.",
-   "language": "Rust",
-   "stars": 3397,
-   "topics": []
-  },
-  {
-   "name": "gary23w/f-ck_data_brokers",
-   "url": "https://github.com/gary23w/f-ck_data_brokers",
-   "description": "f*ck_data_brokers.py is a free, open-source Python script that sends opt-out and deletion requests to data brokers on your behalf.",
-   "language": "Python",
-   "stars": 2933,
-   "topics": [
-    "ccpa",
-    "cli",
-    "data-brokers",
-    "data-deletion",
-    "gdpr",
-    "lgpd"
-   ]
-  },
-  {
-   "name": "Leaf82770/windows-mica-backdrop-customizer",
-   "url": "https://github.com/Leaf82770/windows-mica-backdrop-customizer",
-   "description": "Free Windows 11 desktop app to customize Mica, Acrylic, and system backdrop effects for Win32 applications.",
-   "language": "C#",
-   "stars": 1921,
-   "topics": [
-    "acrylic",
-    "backdrop",
-    "customization",
-    "desktop",
-    "desktop-app",
-    "dotnet"
-   ]
-  },
-  {
-   "name": "quartzdev666/windows-pdf-editor",
-   "url": "https://github.com/quartzdev666/windows-pdf-editor",
-   "description": "Free open-source Windows PDF editor to merge, split, rotate, crop, reorder and organize PDF pages with a visual interface.",
-   "language": "Python",
-   "stars": 1888,
-   "topics": [
-    "desktop-application",
-    "document-editor",
-    "document-management",
-    "gtk",
-    "gtk3",
-    "linux"
-   ]
-  },
-  {
-   "name": "ZigZagBoi1/ScarlettPort",
-   "url": "https://github.com/ZigZagBoi1/ScarlettPort",
-   "description": "Native PC port layer for an Xbox Series X|S title: the game's x64 code runs on your CPU and its RDNA2 GPU code is recompiled for your graphics card. Bring your own files.",
-   "language": "Rust",
-   "stars": 1791,
-   "topics": [
-    "amd",
-    "compatibility-layer",
-    "d3d12",
-    "directx12",
-    "dxil",
-    "game-port"
-   ]
-  },
-  {
-   "name": "hollow-445/windows-keyboard-manager",
-   "url": "https://github.com/hollow-445/windows-keyboard-manager",
-   "description": "Free open-source keyboard remapping software for Windows with custom layouts, programmable keys, layers and tap-hold actions.",
-   "language": "Haskell",
-   "stars": 1778,
-   "topics": [
-    "automation",
-    "configuration",
-    "cross-platform",
-    "customization",
-    "desktop",
-    "haskell"
-   ]
-  },
-  {
-   "name": "Quill400/windows-image-viewer",
-   "url": "https://github.com/Quill400/windows-image-viewer",
-   "description": "Fast, free Windows image viewer with photo browsing, editing, folder management, and optional video playback.",
-   "language": "C++",
-   "stars": 1765,
-   "topics": [
-    "c-plus-plus",
-    "cross-platform",
-    "desktop-application",
-    "image-browser",
-    "image-editor",
-    "image-processing"
-   ]
-  },
-  {
-   "name": "mist-8659/windows-mouse-keyboard-sharing-kvm",
-   "url": "https://github.com/mist-8659/windows-mouse-keyboard-sharing-kvm",
-   "description": "Free open-source KVM software to share one keyboard and mouse across multiple Windows, macOS and Linux computers.",
-   "language": "C++",
-   "stars": 1688,
-   "topics": [
-    "c-plus-plus",
-    "clipboard",
-    "cross-platform",
-    "desktop",
-    "desktop-app",
-    "input-sharing"
-   ]
-  },
-  {
-   "name": "riveran0226/windows-explorer-blur-mica",
-   "url": "https://github.com/riveran0226/windows-explorer-blur-mica",
-   "description": "Free Windows 10 & 11 Explorer customization tool for Acrylic, Mica, transparency and background blur effects.",
-   "language": "C++",
-   "stars": 1688,
-   "topics": [
-    "acrylic",
-    "blur",
-    "cpp",
-    "customization",
-    "dark-mode",
-    "desktop"
-   ]
-  },
-  {
-   "name": "flint63-code/gitdesk-windows",
-   "url": "https://github.com/flint63-code/gitdesk-windows",
-   "description": "Free open-source Git GUI client for Windows with visual commit history, branch management, SSH, Git LFS and more.",
-   "language": "C#",
-   "stars": 1570,
-   "topics": [
-    "bitbucket",
-    "cross-platform",
-    "desktop",
-    "developer-tools",
-    "dotnet",
-    "git"
-   ]
-  },
-  {
-   "name": "nocta1554/windows-video-downloader-gui",
-   "url": "https://github.com/nocta1554/windows-video-downloader-gui",
-   "description": "Free open-source Windows video downloader GUI for YouTube and 1,000+ websites, powered by yt-dlp.",
-   "language": "C++",
-   "stars": 1479,
-   "topics": [
-    "audio",
-    "c-plus-plus",
-    "desktop-application",
-    "downloader",
-    "graphical-interface",
-    "gui"
-   ]
-  },
-  {
-   "name": "sol1560/Captae",
-   "url": "https://github.com/sol1560/Captae",
-   "description": "Local media downloader and library for macOS, Windows and Linux, with a browser extension and an MCP server for AI assistants",
-   "language": "Rust",
-   "stars": 1470,
-   "topics": [
-    "browser-extension",
-    "downloader",
-    "mcp",
-    "media-library",
-    "rust",
-    "tauri"
-   ]
-  },
-  {
-   "name": "Loris-593/notebook-fan-control-windows",
-   "url": "https://github.com/Loris-593/notebook-fan-control-windows",
-   "description": "Free open-source Windows laptop fan control software with custom cooling profiles and notebook temperature management.",
-   "language": "C#",
-   "stars": 1456,
-   "topics": [
-    "c-sharp",
-    "computer",
-    "desktop-application",
-    "dotnet",
-    "fan-control",
-    "fan-speed-control"
-   ]
-  },
-  {
-   "name": "leaf7684/windows-modern-media-player",
-   "url": "https://github.com/leaf7684/windows-modern-media-player",
-   "description": "Free open-source Windows media player with VLC playback, video streaming, subtitles and picture-in-picture.",
-   "language": "C#",
-   "stars": 1351,
-   "topics": [
-    "audio-player",
-    "chromecast",
-    "csharp",
-    "desktop-app",
-    "dotnet",
-    "libvlc"
-   ]
-  },
-  {
-   "name": "Ash793318/windows-hardware-monitor",
-   "url": "https://github.com/Ash793318/windows-hardware-monitor",
-   "description": "Free open-source Windows hardware monitoring app for CPU, GPU, RAM, SSD temperatures, fan speeds and system performance.",
-   "language": "C#",
-   "stars": 1344,
-   "topics": [
-    "cpu",
-    "desktop",
-    "desktop-application",
-    "dotnet",
-    "free",
-    "gpu"
-   ]
-  },
-  {
-   "name": "Red2076-arch/waifu2x-image-upscaler-windows",
-   "url": "https://github.com/Red2076-arch/waifu2x-image-upscaler-windows",
-   "description": "Free AI image upscaler and photo denoiser for Windows powered by Vulkan GPU acceleration and ncnn neural networks.",
-   "language": "C++",
-   "stars": 1337,
-   "topics": [
-    "amd",
-    "artificial-intelligence",
-    "computer-vision",
+    "chinese",
     "deep-learning",
-    "denoising",
-    "gpu"
+    "from-scratch",
+    "gpt",
+    "llm",
+    "lora"
    ]
   },
   {
-   "name": "lsernau/grh-lean",
-   "url": "https://github.com/lsernau/grh-lean",
-   "description": "A short Lean 4 proof of the Generalized Riemann Hypothesis",
-   "language": "Lean",
-   "stars": 1219,
-   "topics": []
-  },
-  {
-   "name": "DoubleGhosty/cool_fox",
-   "url": "https://github.com/DoubleGhosty/cool_fox",
-   "description": "cool_fox: Leading CGBJ runtime continuation for GTA VI PC - Pareto residency, Wine/Vulkan fixes, FPS unlock, Port 5 CBV",
-   "language": "Rust",
-   "stars": 1206,
-   "topics": []
-  },
-  {
-   "name": "beautifulrem/tdl-next",
-   "url": "https://github.com/beautifulrem/tdl-next",
-   "description": "A fast, resumable Telegram downloader, uploader and exporter, written in Rust. Command-line tool and full-screen TUI.",
-   "language": "Rust",
-   "stars": 1154,
-   "topics": [
-    "cli",
-    "downloader",
-    "file-transfer",
-    "mtproto",
-    "ratatui",
-    "resumable-download"
-   ]
-  },
-  {
-   "name": "linjiejim/ohmwork",
-   "url": "https://github.com/linjiejim/ohmwork",
-   "description": "交互式电子电路学堂：用可以动手拨弄的仿真学电路",
-   "language": "TypeScript",
-   "stars": 1022,
-   "topics": [
-    "education",
-    "electronics",
-    "learning",
-    "mdx",
-    "react",
-    "simulation"
-   ]
-  },
-  {
-   "name": "ZiZc3/VI-Patch",
-   "url": "https://github.com/ZiZc3/VI-Patch",
-   "description": "VI patches for PS5",
-   "language": "C",
-   "stars": 942,
+   "name": "Kenzamn/lily",
+   "url": "https://github.com/Kenzamn/lily",
+   "description": "",
+   "language": "HTML",
+   "stars": 517,
    "topics": []
   }
  ]
