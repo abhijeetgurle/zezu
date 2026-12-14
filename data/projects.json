@@ -1,406 +1,450 @@
 {
- "generated_at": "2026-12-07T13:44:58+00:00",
+ "generated_at": "2026-12-14T19:33:41+00:00",
  "projects": [
   {
-   "title": "Log-First Agent Memory: Append-Only Event Store with Derived Views",
-   "pitch": "Build a memory backend for an LLM agent that stores everything as an immutable event log in SQLite, exposes SQL + FTS5 search as agent tools, and materializes derived views (summaries, entity tables) that can be rebuilt from the log at any time. Then benchmark it against a naive vector-store memory on a small LongMemEval-style question set.",
+   "title": "Outbox Torture Lab: A Transactional Outbox That Survives Its Own Failure Modes",
+   "pitch": "Build an order service on PostgreSQL 17 that publishes events through a transactional outbox, then write a chaos harness that deliberately reproduces the three classic breakages: duplicate delivery, cursor relays skipping late-committing rows, and parallel relays reordering events within an aggregate. Fix each one and prove the fix with measured before/after output.",
    "stack": [
-    "Python",
-    "SQLite (WAL mode, FTS5)",
-    "Any LLM API or Ollama",
-    "MCP server (Python SDK)",
-    "pytest"
+    "PostgreSQL 17",
+    "Python (asyncpg)",
+    "Redpanda or NATS JetStream",
+    "pytest + hypothesis",
+    "Prometheus + Grafana"
    ],
    "you_will_learn": [
-    "Event sourcing and append-only logs as the source of truth",
-    "Materialized views, incremental rebuilds, and view versioning",
-    "Full-text indexing (FTS5, BM25 ranking) vs. vector retrieval trade-offs",
-    "Designing tool interfaces an agent can use safely (read-only SQL, query limits)",
-    "Building a reproducible evaluation harness"
+    "Why dual writes are unsafe and how the outbox gives atomicity between state and events",
+    "At-least-once delivery and idempotent consumers via event_id dedupe in the same transaction as the side effect",
+    "MVCC visibility and why sequence-cursor polling skips rows from long-running transactions",
+    "Per-key ordering by partitioning relays by aggregate ID",
+    "Alerting on age of the oldest unpublished event instead of queue depth, plus partial indexes for hot outbox scans"
    ],
    "milestones": [
-    "Define the event schema (id, ts, actor, type, payload JSON) and an append-only writer that rejects updates/deletes via triggers",
-    "Expose two MCP tools: read-only SQL query (with row/time limits) and FTS5 search with snippets",
-    "Add a derived 'facts' view built by a consolidation job that tracks the last processed event offset; prove it can be dropped and rebuilt deterministically",
-    "Write 30-50 long-horizon recall questions over a synthetic multi-session conversation and score log-search vs. embedding top-k memory",
-    "Add a view hierarchy (raw log -> session summaries -> entity facts) and measure answer accuracy and token cost per layer"
+    "Order service writes the row and the outbox entry in one transaction; a single relay publishes to the broker",
+    "Inject relay crashes after publish and before mark; show duplicates, then add a consumer dedupe table",
+    "Run concurrent writers with an artificially slow transaction; demonstrate a cursor relay skipping a row, then switch to flag-based polling with FOR UPDATE SKIP LOCKED",
+    "Run 4 parallel relays and detect per-aggregate reordering with a checker; fix with hash partitioning by aggregate",
+    "Add oldest-unpublished-age metric, a partial index on unpublished rows, and a dashboard; write up results"
+   ],
+   "scope": "1-2 weeks",
+   "inspired_by": "https://dev.to/devrim_ozcay_77596289f06b/transactional-outbox-in-postgresql-reliable-events-without-dual-writes-and-the-three-ways-it-83b"
+  },
+  {
+   "title": "Deterministic Simulator for a Tiny Replicated KV Store",
+   "pitch": "Write a small Raft-replicated key-value store whose network, clock, and disk are all behind interfaces, then run it inside a deterministic simulator in the spirit of anomalyco/tear. A single seed reproduces any run exactly. Model-based tests compare the cluster against a trivial in-memory model and hunt for linearizability violations under partitions, message reordering, and crashes.",
+   "stack": [
+    "TypeScript (Node 22 / Bun)",
+    "anomalyco/tear (or a hand-rolled seeded scheduler)",
+    "fast-check for property-based tests",
+    "Knossos-style linearizability checker (port or Porcupine via WASM)"
+   ],
+   "you_will_learn": [
+    "Deterministic simulation testing: injecting time, randomness, and I/O so every failure replays from a seed",
+    "Raft leader election, log replication, and commit index safety",
+    "Linearizability vs. sequential consistency, and how history checkers verify them",
+    "Fault injection design: partitions, drops, duplicates, clock skew, torn writes",
+    "Shrinking failing histories to minimal counterexamples"
+   ],
+   "milestones": [
+    "Single-node KV with abstracted Network/Clock/Disk interfaces and a seeded event-loop scheduler",
+    "Add Raft leader election and log replication; run 3-node clusters entirely in simulation",
+    "Write a model-based test that executes random client ops and checks results against a reference map",
+    "Add a fault injector for partitions, reordering, and crash-restart with fsync loss; plant a known bug, such as committing on a stale term, and confirm the simulator finds it",
+    "Record histories and run a linearizability checker; publish a seed-replay CLI and a bug journal"
+   ],
+   "scope": "month",
+   "inspired_by": "https://github.com/anomalyco/tear"
+  },
+  {
+   "title": "Programmable UDP Firewall with eBPF/XDP for a Custom Game Protocol",
+   "pitch": "Recreate a mini version of Cloudflare's Programmable Flow Protection on your own Linux box. Define a toy UDP game protocol, write an XDP filter in C that validates headers, enforces per-source token-bucket rate limits in BPF maps, and fails open on verifier or load errors. Test it offline against PCAP replays and measure added latency.",
+   "stack": [
+    "C + libbpf (CO-RE)",
+    "XDP / eBPF",
+    "Rust or Go control plane (aya or cilium/ebpf)",
+    "tcpreplay + Scapy for PCAP generation",
+    "bpftool, perf"
+   ],
+   "you_will_learn": [
+    "How the eBPF verifier reasons about bounds, and why abstract interpretation (PREVAIL) rejects certain programs",
+    "Packet parsing at line rate with bounded loops and no allocation",
+    "Per-flow state and rate limiting with LRU hash and per-CPU maps",
+    "Fail-open vs. fail-closed design for safety-critical data paths",
+    "Latency and throughput measurement under synthetic flood traffic"
+   ],
+   "milestones": [
+    "Spec a small UDP protocol with a magic number, version, session ID, and HMAC-truncated tag; write a Python client and server",
+    "Write an XDP program that drops malformed packets; iterate until the verifier accepts it and record each rejection reason",
+    "Add a per-source token bucket in a per-CPU map plus a user-space control plane to tune limits live",
+    "Build a PCAP test suite of valid traffic, malformed packets, and floods; assert verdict counts via map counters",
+    "Benchmark p50/p99 latency with and without the filter, and implement a fail-open fallback when the program fails to load"
+   ],
+   "scope": "1-2 weeks",
+   "inspired_by": "https://blog.cloudflare.com/programmable-flow-protection-ga/"
+  },
+  {
+   "title": "Append-Only Agent Memory: SQLite Event Log + FTS5 vs. a Vector Memory Store",
+   "pitch": "Test the 'bitter lesson for agent memory' claim yourself. Build a local agent backed by Ollama whose only memory is an immutable SQLite event log with FTS5 search and read-only SQL tools. Add materialized derived views such as per-entity summaries and timelines, rebuilt from the log. Benchmark it against a vector-store memory on a LongMemEval subset, tracking accuracy, latency, and storage.",
+   "stack": [
+    "SQLite (FTS5, WAL mode)",
+    "Python",
+    "Ollama with a locally tuned model (via all-uncensored-ai's device-aware picker or any small open model)",
+    "sqlite-vec for the vector baseline",
+    "OpenTelemetry for tool-call tracing"
+   ],
+   "you_will_learn": [
+    "Event sourcing: immutable logs as the source of truth, with derived views as rebuildable projections",
+    "Inverted-index full-text search (BM25 in FTS5) vs. approximate-nearest-neighbor retrieval trade-offs",
+    "Incremental view maintenance and consistency between the log and its projections",
+    "Sandboxing LLM-generated SQL with read-only connections, authorizers, and query timeouts",
+    "Building a reproducible evaluation harness and tracing agent tool loops"
+   ],
+   "milestones": [
+    "Append-only events table with triggers forbidding UPDATE/DELETE, plus an FTS5 index kept in sync",
+    "Agent loop with two tools, search(query) and sql(readonly_query), guarded by sqlite3 authorizer and progress-handler timeouts",
+    "Add derived views (entity facts, session summaries) rebuilt incrementally from a log offset checkpoint",
+    "Implement the sqlite-vec baseline memory and an eval runner on 100 LongMemEval questions",
+    "Compare accuracy, p95 latency, and tokens per answer; trace tool calls with OpenTelemetry and publish a report"
    ],
    "scope": "1-2 weeks",
    "inspired_by": "https://hatchery.build/blog/the-bitter-lesson-for-agent-memory"
   },
   {
-   "title": "Order-Book Showdown: A Matching Engine with Differential Testing and HDR Latency",
-   "pitch": "Write a single-threaded limit-order matching engine in Rust with three pluggable order-book implementations (bitset-indexed price array, BTreeMap, sorted Vec), verify they produce identical fills via differential testing, and publish tail-latency histograms across book depths and allocators.",
+   "title": "Out-of-Process Inference Gateway with Dynamic Batching and Backpressure",
+   "pitch": "Mirror Netflix's move of inference out of the application process. Build a tiny app server that calls a separate inference service speaking the Open Inference Protocol (KServe v2). The service hosts a classical model, an ONNX model, and a local LLM. Implement dynamic batching, bounded queues with load shedding, and per-model concurrency limits, then load-test to watch the in-process vs. out-of-process trade-offs show up in latency curves.",
    "stack": [
-    "Rust",
-    "hdrhistogram crate",
-    "proptest",
-    "criterion",
-    "mimalloc / jemalloc (tikv-jemallocator)",
-    "GitHub Actions"
+    "Go or Rust (gateway)",
+    "NVIDIA Triton Inference Server or a hand-written OIP v2 server in Python",
+    "ONNX Runtime, scikit-learn, llama.cpp / vLLM",
+    "gRPC",
+    "k6 for load testing",
+    "Prometheus"
    ],
    "you_will_learn": [
-    "Data-structure choice under latency constraints (cache locality, branch prediction)",
-    "Tail latency measurement and why averages lie (p99/p99.9, coordinated omission)",
-    "Differential and property-based testing for correctness across implementations",
-    "How memory allocators change benchmark rankings",
-    "Making benchmarks reproducible in CI"
+    "Why co-locating inference with the serving JVM causes thread and memory contention and coupled scaling",
+    "Dynamic batching: trading queue delay for throughput, and tuning max batch size and timeouts",
+    "Backpressure and load shedding using bounded queues, 429s, and adaptive concurrency limits (Little's Law, gradient algorithms)",
+    "Standard inference protocols (OIP/KServe v2) as a seam that lets one path serve classical ML and LLMs",
+    "Tail-latency analysis and capacity planning from load-test data"
    ],
    "milestones": [
-    "Implement a price-time-priority engine behind an OrderBook trait (add, cancel, match)",
-    "Build the three book implementations and a property test that feeds random order streams to all three and asserts identical trade outputs",
-    "Add a workload generator for shallow and deep books and record per-operation latency in HDR histograms",
-    "Swap the global allocator (system, jemalloc, mimalloc) and chart how rankings shift",
-    "Run the suite in CI on Linux and another OS, archive histograms as artifacts, and write up which results are stable across hosts"
+    "Baseline: app server runs an sklearn model in-process; load test and record p50/p99 and CPU contention",
+    "Extract an OIP v2 inference service over gRPC hosting the sklearn and ONNX models, then compare latency and resource isolation",
+    "Add a dynamic batcher with configurable max delay; plot the throughput vs. p99 curve",
+    "Add bounded queues, per-model concurrency limits, and an adaptive limiter; overload it and show graceful shedding instead of collapse",
+    "Serve a small local LLM through the same protocol with token streaming and a separate priority queue; write up the trade-offs"
    ],
    "scope": "1-2 weeks",
-   "inspired_by": "https://arxiv.org/abs/2612.06326"
-  },
-  {
-   "title": "Failover Drills as a Deploy Step: A Two-Region KV Service That Drains Itself",
-   "pitch": "Run two replicas of a small key-value HTTP service (primary + async-replicated standby) in Docker, and make every deploy shift traffic to the standby first. Instrument replication lag, in-flight request loss, and failover duration so you can see exactly what breaks when failover is exercised versus left to rot.",
-   "stack": [
-    "Go",
-    "SQLite or Postgres with logical replication",
-    "Envoy or HAProxy",
-    "Docker Compose",
-    "Prometheus + Grafana",
-    "k6 for load"
-   ],
-   "you_will_learn": [
-    "Primary/standby replication and the cost of async replication lag (lost writes, stale reads)",
-    "Connection draining and graceful shutdown for in-flight requests",
-    "Health checks vs. failure detection, and why planned failover doesn't test unplanned failure",
-    "Observability for reliability: SLIs for failover duration and error budget burn",
-    "Configuration drift (expired creds, stale pools) and how routine exercise surfaces it"
-   ],
-   "milestones": [
-    "Build the KV service with write-ahead replication to a standby and a lag metric exposed to Prometheus",
-    "Put a proxy in front with weighted routing and a deploy script that drains primary -> standby -> redeploy -> swap back",
-    "Run k6 continuously during deploys and record dropped requests, error rate, and p99 latency spikes",
-    "Inject drift: rotate a credential on the standby only, change a firewall rule; show that a daily drill catches it before a real outage",
-    "Add a separate chaos test (kill -9 primary) and compare detection time and data loss to planned failover"
-   ],
-   "scope": "1-2 weeks",
-   "inspired_by": "https://bencane.com/posts/2026-11-25-failover-often/"
-  },
-  {
-   "title": "Shadow-Traffic Rewrite: Port a Python API to Rust and Prove Equivalence in Production-Like Traffic",
-   "pitch": "Take a small Python (FastAPI) service, rewrite it in Rust, and build a shadowing proxy that mirrors live requests to both versions, diffs responses, and reports mismatches — without ever letting the shadow affect the user-facing response.",
-   "stack": [
-    "Python + FastAPI",
-    "Rust + axum + tokio",
-    "A custom Rust mirroring proxy (hyper)",
-    "SQLite for diff records",
-    "OpenTelemetry"
-   ],
-   "you_will_learn": [
-    "Shadow traffic / dark launching as a migration strategy",
-    "Backpressure and load shedding so the shadow path can never slow the primary path (bounded queues, drop-on-full)",
-    "Response normalization for diffing (timestamps, ordering, floats, IDs)",
-    "Idempotency hazards: why shadowing writes requires care",
-    "Distributed tracing to correlate primary and shadow requests"
-   ],
-   "milestones": [
-    "Build a Python API with a few read endpoints and one write endpoint backed by SQLite",
-    "Reimplement it in Rust with axum",
-    "Write a proxy that returns the primary response immediately and fire-and-forgets a copy to the shadow through a bounded channel; count drops",
-    "Add a normalizing JSON differ and store mismatches with trace IDs; build a tiny report of mismatch rate per endpoint",
-    "Handle writes safely (shadow against a cloned DB or a dry-run header), then flip primary/shadow and run a canary rollout"
-   ],
-   "scope": "1-2 weeks",
-   "inspired_by": "https://newsletter.pragmaticengineer.com/p/how-anthropic-builds-software-in"
-  },
-  {
-   "title": "Counter-Based RNG on WebGPU: Philox vs. Stateful Generators Benchmark",
-   "pitch": "Implement Philox4x32 and a stateful XORWOW generator as WebGPU compute shaders, use them in a Monte Carlo workload (e.g., estimating pi or a particle simulation), and measure how per-thread state reads/writes in VRAM affect throughput. Emulate the missing 32-bit mulhi in WGSL and verify output against a reference.",
-   "stack": [
-    "TypeScript",
-    "WebGPU + WGSL",
-    "Vite",
-    "Rust or Python reference implementation for test vectors"
-   ],
-   "you_will_learn": [
-    "Memory-bandwidth vs. compute-bound reasoning on GPUs",
-    "Stateless, counter-based design (key + counter -> output) and why it parallelizes trivially",
-    "Correct counter management: avoiding stream overlap across threads, dispatches, and frames",
-    "Emulating missing instructions (mulhi via 16-bit splits) and its cost",
-    "GPU benchmarking hygiene: timestamp queries, warmup, avoiding readback in timing"
-   ],
-   "milestones": [
-    "Write a CPU reference Philox4x32-10 and validate it against published known-answer test vectors",
-    "Port Philox to WGSL with an emulated mulhi; dispatch a kernel that fills a buffer and verify bit-exact match with the CPU",
-    "Implement stateful XORWOW with a per-thread state buffer",
-    "Benchmark both in a memory-light Monte Carlo kernel and a memory-heavy one using GPU timestamp queries; plot throughput",
-    "Document a counter allocation scheme (thread id, dispatch id, frame) and add a test that detects overlapping streams"
-   ],
-   "scope": "weekend",
-   "inspired_by": "https://klauria.tech/for-random-numbers-on-the-gpu-encrypt-a-counter/"
+   "inspired_by": "https://netflixtechblog.com/inference-in-netflixs-model-serving-from-classical-ml-to-llms-28ba6b9b08f1?source=rss----2615bd06b42e---4"
   }
  ],
  "trending": [
   {
-   "name": "wrong-nebula/sculta",
-   "url": "https://github.com/wrong-nebula/sculta",
-   "description": "A 1.2 MB pure-Rust rewrite of headless Blender built for AI agents — 3D B-rep modeling engine, CLI, and MCP server",
-   "language": "Rust",
-   "stars": 12242,
+   "name": "tiann/iDroid",
+   "url": "https://github.com/tiann/iDroid",
+   "description": "Open an app. You're in iOS.",
+   "language": "C++",
+   "stars": 12855,
    "topics": [
-    "3d",
-    "3mf",
-    "ai-agents",
-    "cad",
-    "gltf",
-    "mcp"
+    "android",
+    "ios",
+    "virtual-machine"
    ]
   },
   {
-   "name": "larpcity/larp",
-   "url": "https://github.com/larpcity/larp",
-   "description": "larp (CNF Build) - GPL-3.0-or-later Xbox Series to Windows D3D12 compatibility layer source (commit 1c2a608). No game files, code, or assets.",
-   "language": "HLSL",
-   "stars": 7912,
-   "topics": []
-  },
-  {
-   "name": "mxhm11cr/WSM",
-   "url": "https://github.com/mxhm11cr/WSM",
-   "description": "Run macOS applications on your Windows desktop, with a background runtime and integrated app windows.",
-   "language": "C++",
-   "stars": 4809,
-   "topics": []
-  },
-  {
-   "name": "openai/mcpfs",
-   "url": "https://github.com/openai/mcpfs",
-   "description": "MCP Filesystem Tools",
-   "language": "Rust",
-   "stars": 2831,
-   "topics": []
-  },
-  {
-   "name": "luka0x12/Lyra",
-   "url": "https://github.com/luka0x12/Lyra",
-   "description": "A 326M-parameter decoder-only Transformer trained from scratch on 6.4B tokens using a single RTX 3060 Ti. Includes the full pretraining, SFT, and inference pipeline.",
+   "name": "51bodila/all-uncensored-ai",
+   "url": "https://github.com/51bodila/all-uncensored-ai",
+   "description": "Your own uncensored AI on your computer or phone. One command checks your device, picks the best ranked model, installs and tunes it in Ollama. Free, offline, private.",
    "language": "Python",
-   "stars": 1781,
+   "stars": 6613,
+   "topics": [
+    "abliterated",
+    "cli",
+    "gguf",
+    "llm",
+    "local-ai",
+    "local-llm"
+   ]
+  },
+  {
+   "name": "RitOnchain/awesome-claude-trading",
+   "url": "https://github.com/RitOnchain/awesome-claude-trading",
+   "description": "Curated list of awesome Claude trading resources.",
+   "language": "Python",
+   "stars": 4570,
+   "topics": [
+    "algorithmic-trading",
+    "claude"
+   ]
+  },
+  {
+   "name": "51bodila/quant-trading-math",
+   "url": "https://github.com/51bodila/quant-trading-math",
+   "description": "The math behind quant trading bots: 10 levels, 50 formulas, 148 tested Python functions for any trading system. Interview questions included.",
+   "language": "Python",
+   "stars": 3882,
+   "topics": [
+    "algorithmic-trading",
+    "black-scholes",
+    "python",
+    "quant",
+    "quant-interview",
+    "quantitative-finance"
+   ]
+  },
+  {
+   "name": "anshpay/simbox",
+   "url": "https://github.com/anshpay/simbox",
+   "description": "Run Apple's ecosystem at near-native speed on Linux, zero-VM iOS/iPadOS/watchOS/tvOS 27.2 simulators, Mac-free SwiftUI/XCTest dev, and 316ms instant-wake macOS KVM.",
+   "language": "Python",
+   "stars": 3325,
+   "topics": [
+    "apple",
+    "devtools",
+    "ios-simulator",
+    "kvm",
+    "linux",
+    "macos"
+   ]
+  },
+  {
+   "name": "Misakago/langcore-live2d-studio",
+   "url": "https://github.com/Misakago/langcore-live2d-studio",
+   "description": "LangCore Live2D Studio · 语核酱公益站 · 开源 WebGL2 动画与本地面捕工作台",
+   "language": "TypeScript",
+   "stars": 3290,
+   "topics": [
+    "2d-animation",
+    "agent-skills",
+    "ai-agent",
+    "anime",
+    "arkit",
+    "avatar"
+   ]
+  },
+  {
+   "name": "QwenLM/Qwen-SVG",
+   "url": "https://github.com/QwenLM/Qwen-SVG",
+   "description": "",
+   "language": "",
+   "stars": 3231,
    "topics": []
   },
   {
-   "name": "HKUDS/Game-Anything",
-   "url": "https://github.com/HKUDS/Game-Anything",
-   "description": "Game-Anything: Play Games. Learn Anything",
-   "language": "JavaScript",
-   "stars": 1760,
+   "name": "RitOnchain/awesome-free-ai-apis",
+   "url": "https://github.com/RitOnchain/awesome-free-ai-apis",
+   "description": "Curated factory of every free AI API : 89 verified providers, 458 free models & upto 200,000 free requests a month.",
+   "language": "Python",
+   "stars": 2830,
+   "topics": [
+    "awesome-list",
+    "free-llm-api"
+   ]
+  },
+  {
+   "name": "ACE-Music/ACE-Music-V1-Flash",
+   "url": "https://github.com/ACE-Music/ACE-Music-V1-Flash",
+   "description": "ACE Music V1 Flash: text to whole songs on your own computer, streamed faster than they play. A looped 2B language model, a DiT and an audio decoder for MLX, PyTorch/vLLM and C++.",
+   "language": "Python",
+   "stars": 2366,
+   "topics": [
+    "llama-cpp",
+    "local-ai",
+    "looped-transformer",
+    "mlx",
+    "music-generation",
+    "song-generation"
+   ]
+  },
+  {
+   "name": "anomalyco/blood",
+   "url": "https://github.com/anomalyco/blood",
+   "description": "A safe systems programming language with zero unsafe, typed effects, value semantics, and a self-hosting compiler.",
+   "language": "",
+   "stars": 1811,
+   "topics": [
+    "algebraic-effects",
+    "blood",
+    "cli",
+    "compiler",
+    "programming-language",
+    "refinement-types"
+   ]
+  },
+  {
+   "name": "anomalyco/tear",
+   "url": "https://github.com/anomalyco/tear",
+   "description": "Deterministic simulation and model-based testing. Verify your code.",
+   "language": "TypeScript",
+   "stars": 1784,
+   "topics": []
+  },
+  {
+   "name": "petergpt/cpp-3d-styles",
+   "url": "https://github.com/petergpt/cpp-3d-styles",
+   "description": "Explore 630 animation styles and 15 longer films. Find a look, study a shot and adapt the C++ to a new scene.",
+   "language": "C++",
+   "stars": 1623,
+   "topics": []
+  },
+  {
+   "name": "facebookresearch/universal-brain",
+   "url": "https://github.com/facebookresearch/universal-brain",
+   "description": "Universal Brain Model: a single foundation model for EEG, MEG, iEEG, fMRI and fNIRS",
+   "language": "Jupyter Notebook",
+   "stars": 1613,
+   "topics": []
+  },
+  {
+   "name": "erkamyaman/sleepytoken",
+   "url": "https://github.com/erkamyaman/sleepytoken",
+   "description": "Spends your leftover AI tokens while you sleep, turning the ideas in your notes into projects.",
+   "language": "Rust",
+   "stars": 1530,
+   "topics": [
+    "ai",
+    "ai-agents",
+    "automation",
+    "claude-code",
+    "cli",
+    "codex"
+   ]
+  },
+  {
+   "name": "warpdotdev/open-factory-spec",
+   "url": "https://github.com/warpdotdev/open-factory-spec",
+   "description": "Open Factory Spec is an open, declarative specification for building software factories.",
+   "language": "",
+   "stars": 1311,
    "topics": [
     "agentic-ai",
     "ai-agents",
-    "browser-games",
-    "edtech",
-    "game-based-learning",
-    "game-development"
+    "coding-agents",
+    "developer-tools",
+    "factories-as-code",
+    "open-specification"
    ]
   },
   {
-   "name": "okimesem1983/blender-ai-mcp-addon",
-   "url": "https://github.com/okimesem1983/blender-ai-mcp-addon",
-   "description": "AI assistant and MCP server for Blender: visual chat, scene tools, multi-agent workflows. Works with ChatGPT/GPT, Claude, Gemini, Ollama, OpenCode. Blender AI addon, copilot for 3D, bpy Python scripting, MCP integration.",
-   "language": "",
-   "stars": 1581,
-   "topics": [
-    "ai-agents",
-    "ai-assistant",
-    "blender",
-    "blender-addon",
-    "blender-ai",
-    "blender-automation"
-   ]
-  },
-  {
-   "name": "paipiange/uncensored-nsfw-ai-zh",
-   "url": "https://github.com/paipiange/uncensored-nsfw-ai-zh",
-   "description": "无审查 NSFW AI 图像与视频工具导航（简体中文汉化版，含 54 款工具与 8 款精选模型教程，18+）",
-   "language": "HTML",
-   "stars": 1342,
-   "topics": []
-  },
-  {
-   "name": "xikhar/pixelcore",
-   "url": "https://github.com/xikhar/pixelcore",
-   "description": "An Agent Skill for making pixel art games and animations",
-   "language": "JavaScript",
-   "stars": 1300,
-   "topics": []
-  },
-  {
-   "name": "seeARMS/keystone",
-   "url": "https://github.com/seeARMS/keystone",
-   "description": "A free, open-source virtual AI Key and AI Port for UniFi Protect: plain-English search, event descriptions and third-party camera detections with local models.",
+   "name": "maobao-ai/banana3-25d-parallax",
+   "url": "https://github.com/maobao-ai/banana3-25d-parallax",
+   "description": "Turn ONE flat image into a 60fps 2.5D parallax reel using Nano Banana 3 native RGBA layer decomposition — real 3D depth, auto-inpainted occlusions, zero AI morphing. (Antigravity Agent Skill)",
    "language": "Python",
-   "stars": 1254,
+   "stars": 1144,
    "topics": [
-    "ai-key",
-    "computer-vision",
-    "home-assistant",
-    "homelab",
-    "local-ai",
-    "nvr"
+    "2-5d",
+    "agent-skills",
+    "ai-video",
+    "antigravity",
+    "ffmpeg",
+    "image-to-video"
    ]
   },
   {
-   "name": "MiniMax-AI/MiniMax-M4",
-   "url": "https://github.com/MiniMax-AI/MiniMax-M4",
-   "description": "",
-   "language": "",
-   "stars": 1162,
-   "topics": []
-  },
-  {
-   "name": "google-deepmind/formal-papers",
-   "url": "https://github.com/google-deepmind/formal-papers",
-   "description": "Open collection of machine-checked mathematical and computer science formalizations in Lean 4",
-   "language": "Lean",
-   "stars": 1152,
-   "topics": []
-  },
-  {
-   "name": "RX-003/g1-multiline-research",
-   "url": "https://github.com/RX-003/g1-multiline-research",
-   "description": "Google One 多商品订阅链路复现笔记：操作手册 + 踩坑清单",
-   "language": "Python",
-   "stars": 1050,
-   "topics": []
-  },
-  {
-   "name": "MiniMax-AI/MFlashKV",
-   "url": "https://github.com/MiniMax-AI/MFlashKV",
-   "description": "",
-   "language": "C++",
-   "stars": 861,
-   "topics": []
-  },
-  {
-   "name": "DimitriFourny/vibeOS",
-   "url": "https://github.com/DimitriFourny/vibeOS",
-   "description": "From-scratch arm64 OS in Rust with a desktop, written entirely by LLMs. Zero dependencies, 739 KiB kernel.",
-   "language": "Rust",
-   "stars": 826,
-   "topics": []
-  },
-  {
-   "name": "sarvarbekabdupattoyev/dictator-win",
-   "url": "https://github.com/sarvarbekabdupattoyev/dictator-win",
-   "description": "Open-source Hermes AI agent for Windows. Control apps, files and Chrome, run in isolated Docker, send tasks through Telegram, and explore Deep Memory in an interactive graph.",
-   "language": "Python",
-   "stars": 814,
-   "topics": [
-    "agent-memory",
-    "ai-agent",
-    "computer-use",
-    "desktop-automation",
-    "dictation",
-    "docker"
-   ]
-  },
-  {
-   "name": "atomsprout/vphone-windows",
-   "url": "https://github.com/atomsprout/vphone-windows",
-   "description": "Run full iOS as a windowed app on x86-64 Windows: an emulated virtual iPhone on QEMU, GPU-rendered through Vulkan.",
-   "language": "PowerShell",
-   "stars": 795,
-   "topics": [
-    "arm64",
-    "emulator",
-    "ios",
-    "iphone",
-    "metal",
-    "qemu"
-   ]
-  },
-  {
-   "name": "datawhalechina/how-agentic",
-   "url": "https://github.com/datawhalechina/how-agentic",
-   "description": "📚 《从零开始设计智能体》",
-   "language": "Python",
-   "stars": 726,
-   "topics": []
-  },
-  {
-   "name": "VRonGitHub/RustCord",
-   "url": "https://github.com/VRonGitHub/RustCord",
-   "description": "Lightweight native Discord client for Windows, Linux and macOS, written in Rust. No Electron, no browser engine.",
-   "language": "Rust",
-   "stars": 658,
-   "topics": [
-    "desktop-app",
-    "discord",
-    "discord-client",
-    "egui",
-    "electron-alternative",
-    "lightweight"
-   ]
-  },
-  {
-   "name": "huladabang/luci-theme-maofan",
-   "url": "https://github.com/huladabang/luci-theme-maofan",
-   "description": "MaoFan（猫点饭）OpenWrt / ImmortalWrt 24.10+ 现代极简主题与家庭网络仪表盘",
-   "language": "JavaScript",
-   "stars": 610,
-   "topics": []
-  },
-  {
-   "name": "BilibiliSponsorBlock/plugin",
-   "url": "https://github.com/BilibiliSponsorBlock/plugin",
-   "description": "小电视空降助手（Re 复活版？）",
+   "name": "philschmidd/veyra-wallet",
+   "url": "https://github.com/philschmidd/veyra-wallet",
+   "description": "Veyra — A cryptocurrency wallet prototype featuring post-quantum ML-DSA-65 signatures, AES-256 encryption, and a privacy-focused architecture.",
    "language": "TypeScript",
-   "stars": 578,
+   "stars": 1131,
    "topics": []
   },
   {
-   "name": "vercel-labs/tui",
-   "url": "https://github.com/vercel-labs/tui",
-   "description": "Fast terminal apps in TypeScript, compiled to native",
-   "language": "TypeScript",
-   "stars": 571,
-   "topics": []
-  },
-  {
-   "name": "nvdriver/nvdriver-windows",
-   "url": "https://github.com/nvdriver/nvdriver-windows",
-   "description": "The Official Unofficial NVIDIA Windows Driver — 100% Rust, clean-room, open-source driver for CUDA, Desktop & Gaming built on nvdriver",
-   "language": "Rust",
-   "stars": 563,
+   "name": "mikutyan4/P-Accept",
+   "url": "https://github.com/mikutyan4/P-Accept",
+   "description": "Calibrated paper acceptance probability & positioning for top AI conferences (ICLR, NeurIPS, ICML) with zero-shot transfer to architecture venues — blind peer-anchored ranking, local Web GUI, and Codex/Claude/Gemini Agent Skill.",
+   "language": "Python",
+   "stars": 1074,
    "topics": [
-    "driver",
-    "gpu",
-    "no-std",
-    "nvdriver",
-    "open-source",
-    "rust"
+    "academic-writing",
+    "agent-skill",
+    "calibration",
+    "iclr",
+    "llm-evaluation",
+    "neurips"
    ]
   },
   {
-   "name": "l0K1ngg/how-to-train-your-gpt-zh",
-   "url": "https://github.com/l0K1ngg/how-to-train-your-gpt-zh",
-   "description": "How to Train Your GPT 中文版：从零手写一个 GPT（分词、注意力、训练、推理、LoRA/QLoRA/DPO 微调），每行代码都有中文注释",
-   "language": "Jupyter Notebook",
-   "stars": 536,
+   "name": "51bodila/awesome-chatgpt-trading",
+   "url": "https://github.com/51bodila/awesome-chatgpt-trading",
+   "description": "Two paths in one repo: learn quant trading from zero, or trade now with a team of AI trading agents (Vibe-Trading, TradingAgents, OpenAI Agents SDK) and GPT-6.3 Astra as the brain. Backtests, a bull vs bear committee, paper and live trading on Alpaca. Works with ChatGPT and Codex.",
+   "language": "Python",
+   "stars": 1040,
    "topics": [
-    "chinese",
-    "deep-learning",
-    "from-scratch",
-    "gpt",
-    "llm",
-    "lora"
+    "ai-trading",
+    "algorithmic-trading",
+    "alpaca",
+    "backtesting",
+    "chatgpt",
+    "codex"
    ]
   },
   {
-   "name": "Kenzamn/lily",
-   "url": "https://github.com/Kenzamn/lily",
-   "description": "",
-   "language": "HTML",
-   "stars": 517,
+   "name": "ShintoKosei/Opusetta",
+   "url": "https://github.com/ShintoKosei/Opusetta",
+   "description": "LSPosed (API 102) Device Region & Environment Guard Module for Android",
+   "language": "Kotlin",
+   "stars": 883,
+   "topics": [
+    "android",
+    "claude",
+    "jetpack-compose",
+    "kotlin",
+    "libxposed",
+    "lsposed"
+   ]
+  },
+  {
+   "name": "huami1314/Facet",
+   "url": "https://github.com/huami1314/Facet",
+   "description": "iOS Wallet card face, status bar & system customization utility (iOS 16.0–27.3 RC)",
+   "language": "Swift",
+   "stars": 874,
    "topics": []
+  },
+  {
+   "name": "erick-hj010/vpngate-auto-sub",
+   "url": "https://github.com/erick-hj010/vpngate-auto-sub",
+   "description": "把 VPN Gate 节点自动变成不断线的 Mihomo 订阅：定时刷新＋IP 排位＋自动换班",
+   "language": "Python",
+   "stars": 864,
+   "topics": []
+  },
+  {
+   "name": "bunnymarcus/nano-banana-3-api",
+   "url": "https://github.com/bunnymarcus/nano-banana-3-api",
+   "description": "🍌👉 Nano Banana 3 API — Python, Node.js & cURL client for Gemini Nano Banana 3, Nano Banana Pro and Nano Banana 2.1. Transparent PNG, layers, SVG, 8K.",
+   "language": "Python",
+   "stars": 803,
+   "topics": []
+  },
+  {
+   "name": "Jaksenc/icon-design",
+   "url": "https://github.com/Jaksenc/icon-design",
+   "description": "One icon skill for Claude Code, Codex, and Cursor. Match your app's icons or draw crisp custom sets from scratch.",
+   "language": "Python",
+   "stars": 782,
+   "topics": [
+    "agent-skills",
+    "claude-code-plugin",
+    "codex-plugin",
+    "cursor-plugin",
+    "design-systems",
+    "icon-design"
+   ]
+  },
+  {
+   "name": "hejingzhouai/geminidock",
+   "url": "https://github.com/hejingzhouai/geminidock",
+   "description": "GeminiDock：把 macOS 本机 Gemini.app（任务模式）变成纯后台、零弹窗的 CLI 与 MCP 子代理，供 Antigravity / Codex / Claude Code / Cursor 直接调用 | Turn macOS Gemini.app into a zero-popup background subagent via MCP & CLI",
+   "language": "Python",
+   "stars": 767,
+   "topics": [
+    "ai-coding",
+    "antigravity",
+    "claude-code",
+    "codex",
+    "cursor",
+    "gemini"
+   ]
   }
  ]
 }

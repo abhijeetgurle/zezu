@@ -210,5 +210,220 @@
   ],
   "url": "https://arxiv.org/abs/2612.06664",
   "weight": 0.9
+ },
+ {
+  "enriched_by": "claude",
+  "fetched": "2026-12-14T19:33:41+00:00",
+  "id": "1fb868b44ae2c7e7",
+  "kind": "case-study",
+  "level": "intermediate",
+  "popularity": 0,
+  "published": "2026-12-14T16:30:43+00:00",
+  "quality": 8,
+  "source": "ByteByteGo",
+  "source_type": "rss",
+  "summary": "Explains how traditional search ad pipelines work (query normalization, rewriting, keyword matching, inverted-index retrieval, pCTR ranking, auction) and contrasts them with ChatGPT's chat-based ad system. Covers OpenAI's design of a stateful session, ad tools, and a post-trained LLM orchestrator running an agentic loop on a separate path from response generation to meet latency and response-integrity requirements.",
+  "title": "How OpenAI Built ChatGPT’s Ad Stack: An Intro to Chat-Based Ad Systems",
+  "topics": [
+   "system-design",
+   "ai-engineering",
+   "backend",
+   "scalability"
+  ],
+  "url": "https://blog.bytebytego.com/p/how-openai-built-chatgpts-ad-stack",
+  "weight": 1.3
+ },
+ {
+  "enriched_by": "claude",
+  "fetched": "2026-12-14T19:33:41+00:00",
+  "id": "309f5c099e05e36d",
+  "kind": "case-study",
+  "level": "advanced",
+  "popularity": 0,
+  "published": "2026-12-14T16:59:59+00:00",
+  "quality": 8,
+  "source": "Meta Engineering",
+  "source_type": "rss",
+  "summary": "Meta describes reusing its batch ingestion migration methodology (shadow, reverse shadow, cleanup phases with automation and batch capacity planning) to move hundreds of stateful XStream streaming pipelines from remote ZippyDB state to local RocksDB with cloud backups. It explains what had to change for streaming, including warm-up windows, an event-time cutover protocol that ensures each result has exactly one owner, dry-run rollback, and correctness checks that tolerate small lag-induced differences.",
+  "title": "From Batch to Streaming: Reusing a Migration Methodology at Meta Scale",
+  "topics": [
+   "data-engineering",
+   "distributed-systems",
+   "reliability",
+   "databases"
+  ],
+  "url": "https://engineering.fb.com/2026/12/14/data-infrastructure/from-batch-to-streaming-reusing-a-migration-methodology-at-meta-scale/",
+  "weight": 1.2
+ },
+ {
+  "enriched_by": "claude",
+  "fetched": "2026-12-14T19:33:41+00:00",
+  "id": "947d6f92b604fde9",
+  "kind": "case-study",
+  "level": "advanced",
+  "popularity": 0,
+  "published": "2026-12-11T17:01:03+00:00",
+  "quality": 8,
+  "source": "Netflix Tech Blog",
+  "source_type": "rss",
+  "summary": "Netflix describes moving model inference out of the JVM serving process into a separate unified inference service built on Triton and the Open Inference Protocol. The post covers why in-process inference stopped working, including missing Java runtimes, contention for threads and memory, and coupled scaling. It also covers the costs of the move and how one inference path now serves classical ML, deep learning, and LLMs.",
+  "title": "Inference in Netflix’s Model Serving: From Classical ML to LLMs",
+  "topics": [
+   "ai-engineering",
+   "system-design",
+   "scalability",
+   "infrastructure"
+  ],
+  "url": "https://netflixtechblog.com/inference-in-netflixs-model-serving-from-classical-ml-to-llms-28ba6b9b08f1?source=rss----2615bd06b42e---4",
+  "weight": 1.3
+ },
+ {
+  "enriched_by": "claude",
+  "fetched": "2026-12-14T19:33:41+00:00",
+  "id": "05d8df10861dbb50",
+  "kind": "case-study",
+  "level": "intermediate",
+  "popularity": 0,
+  "published": "2026-12-14T17:00:41+00:00",
+  "quality": 7,
+  "source": "Meta Engineering",
+  "source_type": "rss",
+  "summary": "Meta describes a five-stage LLM pipeline that turns privacy requirements into testable properties, maps them to code controls, generates failure-mode hypotheses, searches the codebase, and uses a skeptic agent to vet findings before human review. It includes sample prompts and reports a 76% true-positive rate. It also covers lessons learned, chiefly that making requirements specific and testable is the hardest part.",
+  "title": "Exploring AI-Assisted Privacy Vulnerability Discovery",
+  "topics": [
+   "security",
+   "ai-engineering",
+   "testing"
+  ],
+  "url": "https://engineering.fb.com/2026/12/14/security/exploring-ai-assisted-privacy-vulnerability-discovery/",
+  "weight": 1.2
+ },
+ {
+  "enriched_by": "claude",
+  "fetched": "2026-12-14T19:33:41+00:00",
+  "id": "f8fa86859db5c7a1",
+  "kind": "release",
+  "level": "advanced",
+  "popularity": 0,
+  "published": "2026-12-14T14:00:00+00:00",
+  "quality": 7,
+  "source": "Cloudflare Blog",
+  "source_type": "rss",
+  "summary": "Cloudflare explains its Programmable Flow Protection, where customers write C programs compiled to eBPF to filter UDP packets at the edge for custom protocols. It covers the PREVAIL-based abstract-interpretation verifier, fail-open design, PCAP-based testing, latency measurements, and sample filters for game, WebRTC (RFC 9443), and QUIC (RFC 9000) traffic.",
+  "title": "Programmable Flow Protection is now generally available",
+  "topics": [
+   "networking",
+   "security",
+   "infrastructure",
+   "reliability"
+  ],
+  "url": "https://blog.cloudflare.com/programmable-flow-protection-ga/",
+  "weight": 1.2
+ },
+ {
+  "enriched_by": "claude",
+  "fetched": "2026-12-14T19:33:41+00:00",
+  "id": "d0ea0ad97ed2e34b",
+  "kind": "deep-dive",
+  "level": "advanced",
+  "popularity": 0,
+  "published": "2026-12-14T18:37:49+00:00",
+  "quality": 8,
+  "source": "Lobsters",
+  "source_type": "rss",
+  "summary": "Benchmarks progressively faster ASCII validation in Rust versus str::from_utf8, moving from a naive per-byte loop to branchless folding, auto-vectorization, explicit std::simd, and multi-threading with rayon and paralight. It inspects the generated assembly at each step and explains how cache levels and thread overhead determine where each approach is fastest.",
+  "title": "UTF-8 vs. ASCII validation in Rust",
+  "topics": [
+   "performance",
+   "programming-languages"
+  ],
+  "url": "https://gendx.dev/blog/2026/12/14/ascii-validation.html",
+  "weight": 1.0
+ },
+ {
+  "enriched_by": "claude",
+  "fetched": "2026-12-14T19:33:41+00:00",
+  "id": "e827af342a72aa96",
+  "kind": "case-study",
+  "level": "advanced",
+  "popularity": 0,
+  "published": "2026-12-14T08:23:27+00:00",
+  "quality": 8,
+  "source": "Lobsters",
+  "source_type": "rss",
+  "summary": "Analysis of a Buildkite outage in which a customer enabling 'skip queued intermediate builds' with thousands of scheduled builds caused Postgres to choose a partial index over the primary key. The wrong choice came from stale planner statistics, and the resulting slow update queries saturated the shared database. The author digs into Postgres b-tree cost estimation and argues that saturation failures in functionally correct systems are hard to prevent and diagnose.",
+  "title": "Analyzing the Buildkite incident on Nov 11, 2026",
+  "topics": [
+   "databases",
+   "reliability",
+   "performance"
+  ],
+  "url": "https://surfingcomplexity.blog/2026/12/13/buildkite-incident-nov-11-2026/",
+  "weight": 1.0
+ },
+ {
+  "enriched_by": "claude",
+  "fetched": "2026-12-14T19:33:41+00:00",
+  "id": "62328132040b5a73",
+  "kind": "case-study",
+  "level": "intermediate",
+  "popularity": 0,
+  "published": "2026-12-09T18:24:35+00:00",
+  "quality": 8,
+  "source": "Slack Engineering",
+  "source_type": "rss",
+  "summary": "Slack Engineering describes building Speck, an internal coding agent run through Slack Code channels, across three architectures: a Claude Agent SDK sidecar in a dev environment, then a model-agnostic harness with a durable workflow engine, Redis session state, and model-managed environments, and now microVMs. It covers authorship and permissions (acting as the message sender), handling PR events like CI failures and review comments via webhooks, subagents, and the capacity and rate-limit problems that agent-scale usage exposed.",
+  "title": "Speck: We moved the agent, not the work",
+  "topics": [
+   "ai-engineering",
+   "system-design",
+   "infrastructure",
+   "backend"
+  ],
+  "url": "https://slack.engineering/speck-we-moved-the-agent-not-the-work/",
+  "weight": 1.2
+ },
+ {
+  "enriched_by": "claude",
+  "fetched": "2026-12-14T19:33:41+00:00",
+  "id": "8c1be17c4ba06f76",
+  "kind": "case-study",
+  "level": "intermediate",
+  "popularity": 0,
+  "published": "2026-12-10T22:01:44+00:00",
+  "quality": 8,
+  "source": "GitHub Engineering",
+  "source_type": "rss",
+  "summary": "GitHub's post-incident report on a supply-chain attack: a malicious Nx Console VS Code extension stole an employee's CLI OAuth token. The attacker used it to run secret-dumping Actions workflows and clone about 4,300 internal repos. The post covers the timeline, detection via audit logs and canary tokens, credential rotation strategy, and concrete hardening changes such as extension allowlists, SHA-pinned Actions, tamper-resistant workflow logs, and Slack token rotation gotchas.",
+  "title": "Update on the May 2026 GitHub security incident",
+  "topics": [
+   "security",
+   "reliability",
+   "infrastructure"
+  ],
+  "url": "https://blog.github.com/security/update-on-the-may-2026-github-security-incident/",
+  "weight": 1.1
+ },
+ {
+  "enriched_by": "claude",
+  "fetched": "2026-12-14T19:33:41+00:00",
+  "id": "d8204dadff44a44f",
+  "kind": "deep-dive",
+  "level": "intermediate",
+  "popularity": 0,
+  "published": "2026-12-14T18:13:30+00:00",
+  "quality": 9,
+  "source": "dev.to systemdesign",
+  "source_type": "rss",
+  "summary": "Builds the transactional outbox pattern on PostgreSQL 17 with Python and reproduces its three common failure modes: at-least-once duplicate delivery, cursor-based relays that skip late-committing rows, and parallel relays that reorder events within an aggregate. Each failure comes with measured output and a fix: event_id dedupe in the same transaction as the side effect, flag-based polling, and partitioning relays by aggregate. It also covers operations, including partial indexes, alerting on the age of the oldest unpublished event rather than queue depth, and avoiding long transactions while publishing.",
+  "title": "Transactional Outbox in PostgreSQL: Reliable Events Without Dual Writes, and the Three Ways It Breaks",
+  "topics": [
+   "distributed-systems",
+   "databases",
+   "reliability",
+   "backend"
+  ],
+  "url": "https://dev.to/devrim_ozcay_77596289f06b/transactional-outbox-in-postgresql-reliable-events-without-dual-writes-and-the-three-ways-it-83b",
+  "weight": 0.8
  }
 ]
